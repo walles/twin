@@ -37,6 +37,8 @@ func TestConsumeEncodedEvent(t *testing.T) {
 
 	assertEncode(t, "\x1b[<64;127;41M", EventMouse{Buttons: MouseWheelUp}, "")
 	assertEncode(t, "\x1b[<65;127;41M", EventMouse{Buttons: MouseWheelDown}, "")
+	assertEncode(t, "\x1b[<66;127;41M", EventMouse{Buttons: MouseWheelLeft}, "")
+	assertEncode(t, "\x1b[<67;127;41M", EventMouse{Buttons: MouseWheelRight}, "")
 
 	// This happens when users paste.
 	//
