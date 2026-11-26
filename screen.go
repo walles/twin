@@ -855,6 +855,14 @@ func consumeEncodedEvent(encodedEventSequences string) (*Event, string, bool) {
 			var event Event = EventMouse{Buttons: MouseWheelDown}
 			return &event, strings.TrimPrefix(encodedEventSequences, mouseMatch[0]), false
 		}
+		if mouseMatch[1] == "66" {
+			var event Event = EventMouse{Buttons: MouseWheelLeft}
+			return &event, strings.TrimPrefix(encodedEventSequences, mouseMatch[0]), false
+		}
+		if mouseMatch[1] == "67" {
+			var event Event = EventMouse{Buttons: MouseWheelRight}
+			return &event, strings.TrimPrefix(encodedEventSequences, mouseMatch[0]), false
+		}
 
 		log.Debug(fmt.Sprint(
 			"Unhandled mouse escape sequence: {",
