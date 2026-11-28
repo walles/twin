@@ -65,6 +65,24 @@ Add the results to the table in [results.md](results.md).
   shows whether it does.
 - Note whether the scrolling was done with a trackpad or a mouse wheel.
 
+## Testing twin Changes
+
+`twin-events` shows each event twin reports, like `EventKeyCode KeyDown` or
+`EventMouse WheelDown`, along with twin's log messages and the time since the
+previous line:
+
+```sh
+go run ./cmd/twin-events
+```
+
+An escape sequence twin doesn't parse shows up as an `Unhandled terminal
+escape sequence` log line. Ctrl-C or `q` exits. Use `-mousemode select` or
+`-mousemode scroll` to override twin's mouse mode detection.
+
+Unlike the probe, which shows raw bytes, this shows what twin makes of them.
+Test in moor too (below) when a change affects what moor does, like Escape
+quitting it.
+
 ## Testing twin Changes in moor
 
 Build moor against the local twin with a `go.work` file outside both repos, so
