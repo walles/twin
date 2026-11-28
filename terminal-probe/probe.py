@@ -4,7 +4,7 @@ Log raw terminal input to a file, for figuring out how a terminal behaves.
 
 Run it in the terminal under test:
 
-    python3 scripts/terminal-probe.py
+    python3 terminal-probe/probe.py
 
 Every read from the terminal is appended to LOG, with a timestamp and the time
 since the previous read.

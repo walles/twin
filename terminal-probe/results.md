@@ -5,7 +5,7 @@ presses, without enabling mouse tracking (which breaks native select-to-copy).
 Improve the terminals where it's possible, don't regress the others. A single
 Escape tap must stay a single Escape, moor quits on it.
 
-Data collected with `scripts/terminal-probe.py`, on Linux and macOS, both with
+Data collected with [probe.py](probe.py), on Linux and macOS, both with
 a trackpad, all with Alternate Scroll Mode (1007) on, in the alternate screen. Down arrow shown,
 Up behaves the same.
 

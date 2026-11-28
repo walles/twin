@@ -1,17 +1,17 @@
-# Terminal Probe Handover
+# Terminal Probe
 
-For continuing the scrolling vs arrow keys investigation on another machine,
-for example macOS with iTerm2 and Terminal.app. Read
-`terminal-probe-results.md` first, it has the goal, the results so far and the
-proposed rules.
+A tool for finding out how terminals encode input, made for telling mouse wheel
+/ trackpad scrolling apart from arrow key presses. See
+[results.md](results.md) for the goal, the results so far and the proposed
+rules for twin.
 
 ## How the Probe Works
 
-`terminal-probe.py` runs in the terminal under test. It needs only Python 3,
+`probe.py` runs in the terminal under test. It needs only Python 3,
 no packages.
 
 ```sh
-python3 scripts/terminal-probe.py
+python3 terminal-probe/probe.py
 ```
 
 - Every read from the terminal is appended to `/tmp/terminal-probe/log.txt`,
@@ -53,7 +53,7 @@ Run these in order, reading the log after each.
 What to look for: anything that differs between key presses and scrolling, in
 encoding, in what follows in the same read, or in release events.
 
-Add the results to the table in `terminal-probe-results.md`.
+Add the results to the table in [results.md](results.md).
 
 ## macOS Specifics
 
