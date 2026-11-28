@@ -38,6 +38,16 @@ are VTE based like Ptyxis, so probably the same.
 
 - Application cursor keys never help: scrolling follows DECCKM in every
   terminal tested.
+- In Contour 0.7.0, setting either 1007 or DECCKM decides how scrolling is
+  encoded, and the last one set wins. `1007h` makes scrolling SS3 arrows,
+  `?1l` in the alternate screen makes it CSI arrows. So twin must send `?1l`
+  before `1007h`. See
+  [Terminal.cpp](https://github.com/contour-terminal/contour/blob/v0.7.0.8982/src/vtbackend/Terminal.cpp#L3408).
+  The 0.6.3 source does the same. From 0.8.0, scrolling follows DECCKM like
+  in other terminals
+  ([Terminal.cpp](https://github.com/contour-terminal/contour/blob/v0.8.0.9335/src/vtbackend/screen/Terminal.cpp#L7244)),
+  so keys and scrolling both send `\x1b[B` and can't be told apart. Not
+  tested, only read from the source.
 - Horizontal trackpad scrolling sends nothing in Ghostty with 1007. WezTerm
   turns it into Left and Right arrows.
 - iTerm2 honors 1007 even with its "Scroll wheel sends arrow keys when in
@@ -109,12 +119,10 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    programs, like zsh with `echoti smkx`, can leave them on.
    Tested in moor on macOS: arrow keys work after `echoti smkx` in iTerm2,
    where scrolling still arrives as arrow keys, as expected.
-   Tested in moor in Alacritty 0.16.1 on Linux, with and without
-   `echoti smkx`: scrolling arrives as mouse events, and arrow keys still
-   work.
-   Still to do: test in moor in Contour, where scrolling should now be mouse
-   events too. See "Testing twin Changes in moor" in
-   [README.md](README.md).
+   Tested in moor in Alacritty 0.16.1 and Contour 0.7.0.8982 on Linux, with
+   and without `echoti smkx`: scrolling arrives as mouse events, and arrow
+   keys still work. Contour needed `1007h` to be sent after `?1l`, see
+   "Other Observations".
 2. Kitty protocol plumbing, with no visible change: when `CSI ? u` gets an
    answer, enable flags 3. Parse `CSI … u` for Escape and Ctrl keys, drop all
    release events, and reset the flags on exit and suspend. Any gap here

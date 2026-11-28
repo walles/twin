@@ -79,6 +79,26 @@ func TestEnteringAlternateScreenDisablesApplicationCursorKeys(t *testing.T) {
 	assert.Assert(t, strings.Contains(output(), "\x1b>"), humanizeLowASCII(output()))
 }
 
+// Up to Contour 0.7.0, both Alternate Scroll Mode (1007) and application cursor
+// keys decide how mouse wheel scrolling is encoded, and whichever is set last
+// wins.
+// Enabling 1007 last makes scrolling arrive as SS3 arrows, telling it apart
+// from arrow key presses.
+//
+// Ref: terminal-probe/results.md
+func TestEnteringAlternateScreenEnablesAlternateScrollLast(t *testing.T) {
+	screen, _, output := newPipeTestScreen(t)
+
+	screen.renderLock.Lock()
+	screen.enterAlternateScreenSessionLocked()
+	screen.renderLock.Unlock()
+
+	applicationCursorKeysOff := strings.Index(output(), "\x1b[?1l")
+	alternateScrollOn := strings.Index(output(), "\x1b[?1007h")
+	assert.Assert(t, applicationCursorKeysOff >= 0, humanizeLowASCII(output()))
+	assert.Assert(t, alternateScrollOn > applicationCursorKeysOff, humanizeLowASCII(output()))
+}
+
 // Unsupported escape sequences should be dropped, but only those. Whatever comes
 // after them must survive.
 func assertDropsUnsupported(t *testing.T, unsupported string) {

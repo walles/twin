@@ -485,12 +485,6 @@ func (screen *terminalScreen) setAlternateScreenModeLocked(enable bool) {
 	if enable {
 		screen.writeLocked("\x1b[?1049h")
 
-		// Enable alternateScroll mode. This makes the mouse wheel work without
-		// blocking selection.
-		//
-		// Ref: https://github.com/walles/moor/issues/53#issuecomment-3392572761
-		screen.writeLocked("\x1b[?1007h")
-
 		// Disable application cursor keys and application keypad mode. Other
 		// programs, like zsh with "echoti smkx", can leave them on. With them
 		// off, arrow key presses arrive as CSI arrows, so that SS3 arrows can
@@ -498,6 +492,16 @@ func (screen *terminalScreen) setAlternateScreenModeLocked(enable bool) {
 		//
 		// Ref: https://github.com/walles/moor/issues/138
 		screen.writeLocked("\x1b[?1l\x1b>")
+
+		// Enable alternateScroll mode. This makes the mouse wheel work without
+		// blocking selection.
+		//
+		// This must come after disabling application cursor keys. Up to
+		// Contour 0.7.0, whichever of the two is set last decides how
+		// scrolling is encoded, and only 1007 makes it SS3 arrows.
+		//
+		// Ref: https://github.com/walles/moor/issues/53#issuecomment-3392572761
+		screen.writeLocked("\x1b[?1007h")
 	} else {
 		screen.writeLocked("\x1b[?1007l")
 		screen.writeLocked("\x1b[?1049l")
