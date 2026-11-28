@@ -12,6 +12,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/walles/twin/internal/rawinput"
 	"golang.org/x/term"
 )
 
@@ -758,7 +759,9 @@ func (screen *terminalScreen) mainLoop() {
 			log.Debug(fmt.Sprint("ttyin high watermark bumped to ", maxBytesRead, " bytes"))
 		}
 
-		incomplete = screen.processInput(incomplete + string(buffer[0:count]))
+		input := string(buffer[0:count])
+		rawinput.Report(input)
+		incomplete = screen.processInput(incomplete + input)
 	}
 }
 
