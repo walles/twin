@@ -490,6 +490,14 @@ func (screen *terminalScreen) setAlternateScreenModeLocked(enable bool) {
 		//
 		// Ref: https://github.com/walles/moor/issues/53#issuecomment-3392572761
 		screen.writeLocked("\x1b[?1007h")
+
+		// Disable application cursor keys and application keypad mode. Other
+		// programs, like zsh with "echoti smkx", can leave them on. With them
+		// off, arrow key presses arrive as CSI arrows, so that SS3 arrows can
+		// only be mouse wheel scrolling. See consumeEncodedEvent().
+		//
+		// Ref: https://github.com/walles/moor/issues/138
+		screen.writeLocked("\x1b[?1l\x1b>")
 	} else {
 		screen.writeLocked("\x1b[?1007l")
 		screen.writeLocked("\x1b[?1049l")
@@ -829,6 +837,19 @@ func humanizeLowASCII(withLowAsciis string) string {
 // for longer variants.
 const maxIncompleteSequenceLength = 64
 
+// With Alternate Scroll Mode (1007), Contour and Alacritty send mouse wheel
+// scrolling as SS3 arrows, and arrow key presses as CSI arrows. Other terminals
+// send both as CSI arrows, as long as application cursor keys are off. We turn
+// those off in setAlternateScreenModeLocked(), so SS3 arrows mean scrolling.
+//
+// Ref: terminal-probe/results.md
+var ss3ArrowToMouseWheel = map[string]MouseButtonMask{
+	"\x1bOA": MouseWheelUp,
+	"\x1bOB": MouseWheelDown,
+	"\x1bOC": MouseWheelRight,
+	"\x1bOD": MouseWheelLeft,
+}
+
 // Consume initial key code from the sequence of encoded keycodes.
 //
 // Returns a (possibly nil) event that should be posted, the remainder of the
@@ -843,6 +864,15 @@ func consumeEncodedEvent(encodedEventSequences string) (*Event, string, bool) {
 		// Encoded key code sequence found, report it!
 		var event Event = EventKeyCode{keyCode}
 		return &event, strings.TrimPrefix(encodedEventSequences, singleKeyCodeSequence), false
+	}
+
+	for ss3Arrow, buttons := range ss3ArrowToMouseWheel {
+		if !strings.HasPrefix(encodedEventSequences, ss3Arrow) {
+			continue
+		}
+
+		var event Event = EventMouse{Buttons: buttons}
+		return &event, strings.TrimPrefix(encodedEventSequences, ss3Arrow), false
 	}
 
 	mouseMatch := mouseEventRegex.FindStringSubmatch(encodedEventSequences)
