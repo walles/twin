@@ -48,6 +48,8 @@ are VTE based like Ptyxis, so probably the same.
   ([Terminal.cpp](https://github.com/contour-terminal/contour/blob/v0.8.0.9335/src/vtbackend/screen/Terminal.cpp#L7244)),
   so keys and scrolling both send `\x1b[B` and can't be told apart. Not
   tested, only read from the source.
+- VS Code 1.147.0 on Linux sends Alt-arrows as Ctrl-arrows (`\x1b[1;5A`),
+  with or without the kitty protocol, so twin doesn't see them as Alt-arrows.
 - Horizontal trackpad scrolling sends nothing in Ghostty with 1007. WezTerm
   turns it into Left and Right arrows.
 - iTerm2 honors 1007 even with its "Scroll wheel sends arrow keys when in
@@ -127,6 +129,14 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    answer, enable flags 3. Parse `CSI … u` for Escape and Ctrl keys, drop all
    release events, and reset the flags on exit and suspend. Any gap here
    breaks keys in kitty protocol terminals, so test in all of them.
+   Tested with twin-events on Linux in Ghostty, foot, kitty, Contour,
+   Alacritty and VS Code: Escape, arrows (tapped and held), Alt-arrows,
+   PgUp/PgDn, Home/End, Delete, Backspace, Enter and letters work, releases
+   don't show up, Ctrl-Z and `fg` work, Ctrl-C and `q` exit, and the shell
+   is fine afterwards. Scrolling still arrives as mouse events in Contour and
+   Alacritty. Konsole, without kitty protocol support, works as before.
+   Tested in moor in Ghostty. Not tested: keypad keys, iTerm2, WezTerm,
+   Windows Terminal.
 3. Rule 2 for terminals where the encoding tells keys from scrolling (Ghostty,
    WezTerm, foot, kitty): report scrolling as mouse wheel events. Needs no
    moor changes.
