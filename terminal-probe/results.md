@@ -109,8 +109,11 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    programs, like zsh with `echoti smkx`, can leave them on.
    Tested in moor on macOS: arrow keys work after `echoti smkx` in iTerm2,
    where scrolling still arrives as arrow keys, as expected.
-   Still to do: test in moor in Contour and Alacritty, where scrolling should
-   now be mouse events. See "Testing twin Changes in moor" in
+   Tested in moor in Alacritty 0.16.1 on Linux, with and without
+   `echoti smkx`: scrolling arrives as mouse events, and arrow keys still
+   work.
+   Still to do: test in moor in Contour, where scrolling should now be mouse
+   events too. See "Testing twin Changes in moor" in
    [README.md](README.md).
 2. Kitty protocol plumbing, with no visible change: when `CSI ? u` gets an
    answer, enable flags 3. Parse `CSI … u` for Escape and Ctrl keys, drop all
