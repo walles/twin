@@ -172,6 +172,7 @@ type terminalScreen struct {
 	// Terminal properties and query bookkeeping, guarded by terminalPropertiesLock
 	terminalBackground      *Color
 	terminalAlternateScroll alternateScrollSupport
+	terminalKittyKeyboard   bool      // Set if the terminal answered the kitty keyboard query
 	terminalQueryTime       time.Time // When we sent the terminal queries
 	terminalQueriesDone     bool      // Set when done waiting for query responses
 	terminalPropertiesLock  sync.Mutex
@@ -218,6 +219,10 @@ type terminalScreen struct {
 	// get mouse scroll events. Decided once, in NewScreen(). Downside is that
 	// this inhibits selecting text with the mouse.
 	mouseTracking bool
+
+	// Whether to enable the kitty keyboard protocol on the alternate screen.
+	// Decided once, in NewScreen().
+	kittyKeyboard bool
 }
 
 // Example event: "\x1b[<65;127;41M"
@@ -352,8 +357,13 @@ func NewScreen(options Options) (Screen, error) {
 
 	screen.terminalPropertiesLock.Lock()
 	alternateScroll := screen.terminalAlternateScroll
+	screen.kittyKeyboard = screen.terminalKittyKeyboard
 	screen.terminalPropertiesLock.Unlock()
 	screen.mouseTracking = shouldEnableMouseTracking(options.MouseMode, alternateScroll, terminalHasArrowKeysEmulation)
+
+	if screen.kittyKeyboard {
+		log.Info(fmt.Sprint("Terminal supports the kitty keyboard protocol, enabling flags ", kittyKeyboardFlags, " on the alternate screen"))
+	}
 
 	// NOTE: We deliberately do *not* enter the alternate screen here. That
 	// happens on the first Show(), so that a moor run that never paints
@@ -363,7 +373,7 @@ func NewScreen(options Options) (Screen, error) {
 }
 
 // Ask the terminal for its background color and whether it supports Alternate
-// Scroll Mode, and wait for the responses (or give up on them). mainLoop()
+// Scroll Mode and the kitty keyboard protocol, and wait for the responses (or give up on them). mainLoop()
 // must be running, it's what handles the responses.
 func (screen *terminalScreen) detectTerminalProperties() {
 	// Note the query timestamp before asking, so that mainLoop() can never
@@ -382,6 +392,13 @@ func (screen *terminalScreen) detectTerminalProperties() {
 	// Ref: https://vt100.net/docs/vt510-rm/DECRQM.html
 	const alternateScrollQuery = "\x1b[?1007$p"
 
+	// Asks for the current kitty keyboard protocol flags. Only terminals that
+	// support the protocol answer. We enable it when entering the alternate
+	// screen.
+	//
+	// Ref: https://sw.kovidgoyal.net/kitty/keyboard-protocol/#detection-of-support-for-this-protocol
+	const kittyKeyboardQuery = "\x1b[?u"
+
 	// Terminals answer queries in order, and practically all terminals answer
 	// the cursor position query. So we ask for the cursor position last, as an
 	// "end-of-message" marker.
@@ -390,7 +407,7 @@ func (screen *terminalScreen) detectTerminalProperties() {
 	const cursorPositionQuery = "\x1b[6n"
 
 	screen.renderLock.Lock()
-	screen.writeLocked(backgroundColorQuery + alternateScrollQuery + cursorPositionQuery)
+	screen.writeLocked(backgroundColorQuery + alternateScrollQuery + kittyKeyboardQuery + cursorPositionQuery)
 	screen.renderLock.Unlock()
 
 	// Normally the wait ends as soon as the cursor position query is answered,
@@ -502,7 +519,22 @@ func (screen *terminalScreen) setAlternateScreenModeLocked(enable bool) {
 		//
 		// Ref: https://github.com/walles/moor/issues/53#issuecomment-3392572761
 		screen.writeLocked("\x1b[?1007h")
+
+		if screen.kittyKeyboard {
+			// Push our flags onto the alternate screen's own stack of kitty
+			// keyboard protocol flags. The main screen keeps whatever flags it
+			// had.
+			//
+			// Ref: https://sw.kovidgoyal.net/kitty/keyboard-protocol/#progressive-enhancement
+			screen.writeLocked(fmt.Sprint("\x1b[>", kittyKeyboardFlags, "u"))
+		}
 	} else {
+		if screen.kittyKeyboard {
+			// Pop our flags while still on the alternate screen, where we
+			// pushed them
+			screen.writeLocked("\x1b[<u")
+		}
+
 		screen.writeLocked("\x1b[?1007l")
 		screen.writeLocked("\x1b[?1049l")
 	}
@@ -780,6 +812,18 @@ func (screen *terminalScreen) processInput(input string) (incomplete string) {
 			continue
 		}
 
+		if _, ok := (*event).(eventKittyKeyboard); ok {
+			screen.terminalPropertiesLock.Lock()
+			if screen.terminalQueriesDone {
+				log.Info("Got the kitty keyboard protocol response after we stopped waiting for it, ignoring")
+			} else {
+				screen.terminalKittyKeyboard = true
+				log.Debug(fmt.Sprint("Got the kitty keyboard protocol response after ", time.Since(screen.terminalQueryTime)))
+			}
+			screen.terminalPropertiesLock.Unlock()
+			continue
+		}
+
 		if _, ok := (*event).(eventCursorPosition); ok {
 			screen.terminalPropertiesLock.Lock()
 			if !screen.terminalQueriesDone {
@@ -930,6 +974,10 @@ func consumeEncodedEvent(encodedEventSequences string) (*Event, string, bool) {
 	// the start of a longer escape sequence, or it could be a lone ESC keypress.
 	//
 
+	if event, remainder, found := consumeEscapeBeforeKittyKeyEvent(encodedEventSequences); found {
+		return event, remainder, false
+	}
+
 	byteLength, incomplete := escapeSequenceByteLength(encodedEventSequences)
 	if incomplete {
 		if len(encodedEventSequences) > maxIncompleteSequenceLength {
@@ -966,6 +1014,15 @@ func consumeEncodedEvent(encodedEventSequences string) (*Event, string, bool) {
 			return &event, encodedEventSequences[byteLength:], false
 		}
 
+		if kittyKeyboardResponseRegex.MatchString(sequence) {
+			var event Event = eventKittyKeyboard{}
+			return &event, encodedEventSequences[byteLength:], false
+		}
+
+		if legacy, isKeyEvent := kittyKeyEventToLegacy(sequence); isKeyEvent {
+			return legacyKeyEvent(legacy, sequence), encodedEventSequences[byteLength:], false
+		}
+
 		// Drop only this sequence, there could be more events after it.
 		//
 		// If this is a keypress, it should be added to escapeSequenceToKeyCode
@@ -991,6 +1048,66 @@ func consumeEncodedEvent(encodedEventSequences string) (*Event, string, bool) {
 
 	// Mark everything as consumed since we don't know how to proceed otherwise.
 	return nil, "", false
+}
+
+// Turn a legacy key encoding, as returned by kittyKeyEventToLegacy(), into the
+// event it stands for. Returns nil for "" and for keys we don't handle.
+//
+// kittySequence is what the terminal actually sent, for logging.
+func legacyKeyEvent(legacy string, kittySequence string) *Event {
+	if legacy == "" {
+		// Release events and other things we don't report
+		return nil
+	}
+
+	var event Event
+	if keyCode, found := escapeSequenceToKeyCode[legacy]; found {
+		event = EventKeyCode{keyCode}
+	} else if legacy == "\x1b" {
+		event = EventKeyCode{KeyEscape}
+	} else if legacy == "\r" {
+		event = EventKeyCode{KeyEnter}
+	} else if runes := []rune(legacy); len(runes) == 1 {
+		event = EventRune{Rune: runes[0]}
+	} else {
+		// If this is a keypress, it should be added to escapeSequenceToKeyCode
+		// in keys.go.
+		log.Debug(fmt.Sprint(
+			"Unhandled key escape sequence: {",
+			humanizeLowASCII(kittySequence),
+			"}, legacy encoding {",
+			humanizeLowASCII(legacy),
+			"}"))
+		return nil
+	}
+
+	return &event
+}
+
+// WezTerm with kitty keyboard protocol flags 3 sends an Escape press as a
+// legacy ESC, but the release as "\x1b[27;1:3u". If both arrive in the same
+// read, the ESC is the Escape key. Legacy key encodings never have event types,
+// so an ESC before one can't be the start of a legacy Alt combination.
+//
+// Ref: terminal-probe/results.md
+func consumeEscapeBeforeKittyKeyEvent(input string) (event *Event, remainder string, found bool) {
+	if len(input) < 2 || input[0] != '\x1b' || input[1] != '\x1b' {
+		return nil, input, false
+	}
+
+	byteLength, incomplete := escapeSequenceByteLength(input[1:])
+	if incomplete || byteLength == 0 {
+		return nil, input, false
+	}
+
+	match := kittyKeyEventRegex.FindStringSubmatch(input[1 : 1+byteLength])
+	if match == nil || match[3] == "" {
+		// Not a kitty key event, or one without an event type
+		return nil, input, false
+	}
+
+	var escape Event = EventKeyCode{KeyEscape}
+	return &escape, input[1:], true
 }
 
 // Returns the length in bytes of the CSI or OSC escape sequence at the start of
