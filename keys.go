@@ -48,11 +48,8 @@ var escapeSequenceToKeyCode = map[string]KeyCode{
 	"\x1b[C": KeyRight,
 	"\x1b[D": KeyLeft,
 
-	// Ref: https://github.com/walles/moor/issues/138#issuecomment-1579199274
-	"\x1bOA": KeyUp,
-	"\x1bOB": KeyDown,
-	"\x1bOC": KeyRight,
-	"\x1bOD": KeyLeft,
+	// SS3 arrows ("\x1bOA" and friends) intentionally left out:
+	// consumeEncodedEvent() reports them as mouse wheel events.
 
 	"\x1b\x1b[A": KeyAltUp,    // Alt + up arrow
 	"\x1b\x1b[B": KeyAltDown,  // Alt + down arrow
