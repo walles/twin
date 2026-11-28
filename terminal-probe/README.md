@@ -14,9 +14,9 @@ no packages.
 python3 terminal-probe/probe.py
 ```
 
-- Every read from the terminal is appended to `/tmp/terminal-probe/log.txt`,
+- Every read from the terminal is appended to `terminal-probe/tmp/log.txt`,
   with a timestamp and the time since the previous line.
-- Control it by appending lines to `/tmp/terminal-probe/commands`:
+- Control it by appending lines to `terminal-probe/tmp/commands`:
   - `say <text>` shows an instruction on the probe's top line, and logs it
   - `send <bytes>` writes to the terminal, Python escapes allowed
   - `clear` clears the on-screen history
@@ -31,7 +31,7 @@ commands, then reads the log. Example:
 ```sh
 printf '%s\n' 'send \x1b[?u\x1b[?1007$p\x1b[6n' 'clear' \
   'say Step 1: tap Down twice, then scroll down a bit. Then tell Claude "done".' \
-  >> /tmp/terminal-probe/commands
+  >> terminal-probe/tmp/commands
 ```
 
 ## Steps per Terminal

@@ -33,7 +33,9 @@ import termios
 import time
 import tty
 
-DIR = "/tmp/terminal-probe"
+# Inside the repo and gitignored. Unlike a fixed path in /tmp, other users
+# can't create or write to it.
+DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tmp")
 LOG = os.path.join(DIR, "log.txt")
 COMMANDS = os.path.join(DIR, "commands")
 
