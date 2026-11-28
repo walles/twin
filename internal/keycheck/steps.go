@@ -44,6 +44,11 @@ var Steps = []Step{
 		Expected: []string{"EventKeyCode KeyAltUp", "EventKeyCode KeyAltDown"},
 	},
 	{
+		Name:     "alt-left-right",
+		Prompt:   "Alt-Left, then Alt-Right (Option on a Mac)",
+		Expected: []string{"EventKeyCode KeyAltLeft", "EventKeyCode KeyAltRight"},
+	},
+	{
 		Name:     "page-up-down",
 		Prompt:   "Page Up, then Page Down (fn-Up, fn-Down on a Mac)",
 		Expected: []string{"EventKeyCode KeyPgUp", "EventKeyCode KeyPgDown"},

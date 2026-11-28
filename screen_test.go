@@ -60,6 +60,14 @@ func TestConsumeEncodedEventSS3ArrowsAreScrolling(t *testing.T) {
 	assertEncode(t, "\x1bOB\x1bOB", EventMouse{Buttons: MouseWheelDown}, "\x1bOB")
 }
 
+// With default settings, Terminal.app sends Option-Left and Option-Right as the
+// Emacs style word movement keys ESC b and ESC f. They are Alt-Left and
+// Alt-Right to the user.
+func TestConsumeEncodedEventEmacsWordMovementIsAltArrows(t *testing.T) {
+	assertEncode(t, "\x1bb", EventKeyCode{KeyCode: KeyAltLeft}, "")
+	assertEncode(t, "\x1bf", EventKeyCode{KeyCode: KeyAltRight}, "")
+}
+
 // Application cursor keys make arrow key presses arrive as SS3 arrows, which we
 // treat as mouse wheel scrolling. Other programs, like zsh with "echoti smkx",
 // can leave application cursor keys on, so we must turn them off ourselves.
