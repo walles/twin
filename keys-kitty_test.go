@@ -43,6 +43,14 @@ func TestConsumeEncodedEventKittyKeys(t *testing.T) {
 	assertEncode(t, "\x1b[99;70u", EventRune{Rune: '\x03'}, "")  // Ctrl-Shift-C with Caps Lock
 	assertEncode(t, "\x1b[99;6:2u", EventRune{Rune: '\x03'}, "") // Ctrl-Shift-C repeat
 
+	// Non-Latin layouts, here Ukrainian. Terminals report the key in the
+	// current layout first, and the base layout key last. Legacy mode sends
+	// the same control characters as for the base layout key.
+	assertEncode(t, "\x1b[1089::99;5u", EventRune{Rune: '\x03'}, "")     // Ctrl-С, Ctrl-C
+	assertEncode(t, "\x1b[1103::122;5u", EventRune{Rune: '\x1a'}, "")    // Ctrl-Я, Ctrl-Z
+	assertEncode(t, "\x1b[1089:1057:99;6u", EventRune{Rune: '\x03'}, "") // Ctrl-Shift-С
+	assertEncode(t, "\x1b[1089::99;5:2u", EventRune{Rune: '\x03'}, "")   // Ctrl-С repeat
+
 	// Lock keys aren't reported in legacy mode
 	assertEncode(t, "\x1b[99;69u", EventRune{Rune: '\x03'}, "")  // Ctrl-C with Caps Lock
 	assertEncode(t, "\x1b[99;133u", EventRune{Rune: '\x03'}, "") // Ctrl-C with Num Lock
@@ -167,7 +175,7 @@ func TestAlternateScreenPushesAndPopsKittyKeyboardFlags(t *testing.T) {
 	screen.renderLock.Unlock()
 
 	enter := strings.Index(output(), "\x1b[?1049h")
-	push := strings.Index(output(), "\x1b[>3u")
+	push := strings.Index(output(), "\x1b[>7u")
 	pop := strings.Index(output(), "\x1b[<u")
 	leave := strings.Index(output(), "\x1b[?1049l")
 	assert.Assert(t, enter >= 0, humanizeLowASCII(output()))
