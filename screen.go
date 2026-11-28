@@ -1094,6 +1094,9 @@ func legacyKeyEvent(legacy string, kittySequence string) *Event {
 // read, the ESC is the Escape key. Legacy key encodings never have event types,
 // so an ESC before one can't be the start of a legacy Alt combination.
 //
+// That goes for any kitty key event with an event type, not only the Escape
+// release. Another key can be pressed or released before Escape is released.
+//
 // Ref: terminal-probe/results.md
 func consumeEscapeBeforeKittyKeyEvent(input string) (event *Event, remainder string, found bool) {
 	if len(input) < 2 || input[0] != '\x1b' || input[1] != '\x1b' {

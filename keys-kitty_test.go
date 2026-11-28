@@ -132,6 +132,17 @@ func TestProcessInputLegacyEscapeThenSplitKittyRelease(t *testing.T) {
 	assertEvents(t, screen, EventKeyCode{KeyCode: KeyEscape})
 }
 
+// A legacy ESC followed by some other key's kitty protocol event is an Escape
+// key press, followed by that other key. Here, 'q' is pressed before Escape is
+// released.
+func TestProcessInputLegacyEscapeThenOtherKittyKey(t *testing.T) {
+	screen := newInputTestScreen()
+
+	incomplete := screen.processInput("\x1b\x1b[113;1:1u")
+	assert.Equal(t, incomplete, "")
+	assertEvents(t, screen, EventKeyCode{KeyCode: KeyEscape}, EventRune{Rune: 'q'})
+}
+
 // Legacy Alt combinations start with an ESC too. Without an event type, the
 // ESC is not a separate Escape key press.
 func TestProcessInputLegacyAltPageUpIsNotEscape(t *testing.T) {
