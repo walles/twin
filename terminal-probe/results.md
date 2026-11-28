@@ -27,9 +27,9 @@ Up behaves the same.
 | Konsole  | same: `\x1b[B` for both                         | same: `\x1bOB` for both | not supported (no answer to `CSI ? u`)                                                        |
 | Ptyxis   | same: `\x1b[B` for both                         | same: `\x1bOB` for both | not supported (no answer to `CSI ? u`)                                                        |
 | iTerm2 3.7.9 (macOS) | same: `\x1b[B` for both | not tested | **differ by release**: like VS Code |
-| Terminal.app 2.15 (macOS) | same: only key presses arrive, scrolling sends nothing | not tested | not supported (no answer to `CSI ? u`) |
-| WezTerm 20240203 (macOS), default config | same: `\x1b[B` for both | not tested | not supported (no answer to `CSI ? u`) |
-| WezTerm 20240203 (macOS), `enable_kitty_keyboard = true` | same: `\x1b[B` for both | not tested | **differ**: keys `\x1b[1;1B`, scrolling `\x1b[B` |
+| Terminal.app 2.15 (470.2, macOS 26.6.2) | same: only key presses arrive, scrolling sends nothing | not tested | not supported (no answer to `CSI ? u`) |
+| WezTerm 20240203-110809-5046fc22 (macOS), default config | same: `\x1b[B` for both | not tested | not supported (no answer to `CSI ? u`) |
+| WezTerm 20240203-110809-5046fc22 (macOS), `enable_kitty_keyboard = true` | same: `\x1b[B` for both | not tested | **differ**: keys `\x1b[1;1B`, scrolling `\x1b[B` |
 
 Not tested yet: Windows Terminal, Warp. GNOME Terminal, Tilix and Terminator
 are VTE based like Ptyxis, so probably the same.
