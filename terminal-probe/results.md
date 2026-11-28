@@ -98,3 +98,24 @@ release events for all other keys. In WezTerm, a legacy `\x1b` Escape press
 is followed by a `CSI 27;1:3 u` release, which must be dropped, not read as a
 second Escape. Any gap in that is a regression in kitty
 protocol terminals.
+
+## Implementation Plan
+
+Each step can ship on its own, and they go from cheap and safe to invasive.
+
+1. Done in 7ac174c: SS3 arrows (`\x1bOA` to `\x1bOD`) are reported as mouse
+   wheel events, sideways included. Application cursor keys and application
+   keypad mode are turned off when entering the alternate screen, since other
+   programs, like zsh with `echoti smkx`, can leave them on.
+   Still to do: test in moor, scrolling in Contour and Alacritty, and arrow
+   keys after `echoti smkx`.
+2. Kitty protocol plumbing, with no visible change: when `CSI ? u` gets an
+   answer, enable flags 3. Parse `CSI … u` for Escape and Ctrl keys, drop all
+   release events, and reset the flags on exit and suspend. Any gap here
+   breaks keys in kitty protocol terminals, so test in all of them.
+3. Rule 2 for terminals where the encoding tells keys from scrolling (Ghostty,
+   WezTerm, foot, kitty): report scrolling as mouse wheel events. Needs no
+   moor changes.
+4. Release based detection for iTerm2 and VS Code, where only a real key press
+   gets a release event. Needs a new twin event and moor changes. Decide after
+   steps 1-3 have shipped.
