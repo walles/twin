@@ -5,8 +5,8 @@ presses, without enabling mouse tracking (which breaks native select-to-copy).
 Improve the terminals where it's possible, don't regress the others. A single
 Escape tap must stay a single Escape, moor quits on it.
 
-Data collected with `scripts/terminal-probe.py`, on Linux with a trackpad, all
-with Alternate Scroll Mode (1007) on, in the alternate screen. Down arrow shown,
+Data collected with `scripts/terminal-probe.py`, on Linux and macOS, both with
+a trackpad, all with Alternate Scroll Mode (1007) on, in the alternate screen. Down arrow shown,
 Up behaves the same.
 
 "Default" means kitty keyboard protocol off and application cursor keys
@@ -26,31 +26,41 @@ Up behaves the same.
 | xterm 407 | same: `\x1b[B` for both | not tested | not supported (no answer to `CSI ? u`) |
 | Konsole  | same: `\x1b[B` for both                         | same: `\x1bOB` for both | not supported (no answer to `CSI ? u`)                                                        |
 | Ptyxis   | same: `\x1b[B` for both                         | same: `\x1bOB` for both | not supported (no answer to `CSI ? u`)                                                        |
+| iTerm2 3.7.9 (macOS) | same: `\x1b[B` for both | not tested | **differ by release**: like VS Code |
+| Terminal.app 2.15 (macOS) | same: only key presses arrive, scrolling sends nothing | not tested | not supported (no answer to `CSI ? u`) |
+| WezTerm 20240203 (macOS), default config | same: `\x1b[B` for both | not tested | not supported (no answer to `CSI ? u`) |
+| WezTerm 20240203 (macOS), `enable_kitty_keyboard = true` | same: `\x1b[B` for both | not tested | **differ**: keys `\x1b[1;1B`, scrolling `\x1b[B` |
 
-Not tested yet: WezTerm (with and without
-`enable_kitty_keyboard = true`, not in apt),
-iTerm2, Terminal.app, Windows Terminal. GNOME Terminal, Tilix and Terminator
+Not tested yet: Windows Terminal, Warp. GNOME Terminal, Tilix and Terminator
 are VTE based like Ptyxis, so probably the same.
 
 ## Other Observations
 
 - Application cursor keys never help: scrolling follows DECCKM in every
   terminal tested.
-- Horizontal trackpad scrolling sends nothing in Ghostty with 1007.
+- Horizontal trackpad scrolling sends nothing in Ghostty with 1007. WezTerm
+  turns it into Left and Right arrows.
+- iTerm2 honors 1007 even with its "Scroll wheel sends arrow keys when in
+  alternate screen mode" setting off.
 - Batching doesn't work as a signal. Scrolling comes 1-25 arrows per read,
-  every 8-17ms (xterm: always multiples of 5), but Konsole and kitty (mostly) send one arrow per read, and
+  every 8-17ms (xterm: always multiples of 5, WezTerm: always exactly 3), but Konsole and kitty (mostly) send one arrow per read, and
   slow scrolling sends one arrow per read everywhere, like key presses.
 - Holding a key: one arrow per read, about 30ms apart.
 - Query answers:
   - `CSI ? u` (kitty protocol): `\x1b[?0u` from Ghostty, foot, Contour,
-    kitty, VS Code and Alacritty. No answer from Konsole and Ptyxis.
-  - `CSI ? 1007 $ p`: `\x1b[?1007;1$y` from Ghostty, foot, Contour, Alacritty, xterm and
-    Ptyxis.
-    `\x1b[?1007;0$y` (unknown) from kitty and VS Code, no answer from Konsole. Both still
-    turn scrolling into arrows. tmux 3.6 answers neither, and with its
+    kitty, VS Code, Alacritty, iTerm2 and WezTerm with
+    `enable_kitty_keyboard = true`. No answer from Konsole, Ptyxis,
+    Terminal.app and default WezTerm.
+  - `CSI ? 1007 $ p`: `\x1b[?1007;1$y` from Ghostty, foot, Contour, Alacritty,
+    xterm, Ptyxis and iTerm2.
+    `\x1b[?1007;0$y` (unknown) from kitty, VS Code and WezTerm, no answer
+    from Konsole and Terminal.app. All but Terminal.app still turn scrolling
+    into arrows. tmux 3.6 answers neither, and with its
     default settings it doesn't pass scrolling on at all.
 - With kitty flag 2:
-  - Holding a key repeats as `:1` in Ghostty, `:2` in foot, Contour and kitty.
+  - Holding a key repeats as `:1` in Ghostty, `:2` in foot, Contour, kitty
+    and iTerm2. WezTerm sends presses and repeats alike as `\x1b[1;1B`, with
+    no event type.
   - Ctrl-B press: `\x1b[98;5u` in Ghostty, legacy `\x02` in foot, Contour and
     kitty. So in Ghostty, Ctrl-C is no longer `\x03`.
   - Escape press: `\x1b[27u` in Ghostty and Contour, legacy `\x1b` in foot and
@@ -58,6 +68,9 @@ are VTE based like Ptyxis, so probably the same.
     so one Escape tap looks like two. With flags 3 (adding disambiguate),
     kitty sends `\x1b[27u` and `\x1b[27;1:3u` instead, and Ctrl-B becomes
     `\x1b[98;5u`. Arrows and scrolling look the same as with flag 2.
+  - With flags 3: iTerm2 sends Escape as `\x1b[27u` and Ctrl-B as
+    `\x1b[98;5u`. WezTerm sends Ctrl-B as `\x1b[98;5u`, but the Escape press
+    as a legacy `\x1b`, followed by a `\x1b[27;1:3u` release.
   - Other keys, plain letters included, get a `CSI … :3 u` release event.
 
 ## Possible Rules for twin
@@ -67,12 +80,13 @@ are VTE based like Ptyxis, so probably the same.
    protocol change, no other terminal tested is affected.
 2. Where `CSI ? u` says the kitty protocol is supported, enable flags 3
    (disambiguate + event types; flag 2 alone breaks Escape in kitty), and:
-   - An arrow with `:1` or `:2` is a key press (Ghostty presses, repeats
+   - An arrow with a modifier parameter (`\x1b[1;1B`, `\x1b[1;1:1B`,
+     `\x1b[1;1:2B`) is a key press (Ghostty and WezTerm presses, repeats
      everywhere).
    - A press followed by its own release in the same read is scrolling (foot,
      kitty).
-   - A plain arrow with nothing after it is scrolling in Ghostty, and either
-     in VS Code. Every real key press gets a release event though, and
+   - A plain arrow with nothing after it is scrolling in Ghostty and WezTerm,
+     and either in VS Code and iTerm2. Every real key press gets a release event though, and
      scrolling never gets a separate one. So treat the press as today (scroll
      immediately), and when its release arrives, report it, so moor can do
      keyboard-only actions on release. Costs about 100ms latency for those
@@ -80,5 +94,7 @@ are VTE based like Ptyxis, so probably the same.
 3. Everything else is unknown, and moor keeps today's behavior.
 
 Rule 2 requires twin to parse `CSI … u` for Ctrl keys and Escape, and to drop
-release events for all other keys. Any gap in that is a regression in kitty
+release events for all other keys. In WezTerm, a legacy `\x1b` Escape press
+is followed by a `CSI 27;1:3 u` release, which must be dropped, not read as a
+second Escape. Any gap in that is a regression in kitty
 protocol terminals.
