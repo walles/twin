@@ -31,6 +31,9 @@ Up behaves the same.
 | WezTerm 20240203-110809-5046fc22 (macOS), default config | same: `\x1b[B` for both | not tested | not supported (no answer to `CSI ? u`) |
 | WezTerm 20240203-110809-5046fc22 (macOS), `enable_kitty_keyboard = true` | same: `\x1b[B` for both | not tested | **differ**: keys `\x1b[1;1B`, scrolling `\x1b[B` |
 
+The Linux rows are missing most version numbers. Add them next time, from
+`contour --version`, `alacritty --version` and so on.
+
 Not tested yet: Windows Terminal, Warp. GNOME Terminal, Tilix and Terminator
 are VTE based like Ptyxis, so probably the same.
 
@@ -107,8 +110,11 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    wheel events, sideways included. Application cursor keys and application
    keypad mode are turned off when entering the alternate screen, since other
    programs, like zsh with `echoti smkx`, can leave them on.
-   Still to do: test in moor, scrolling in Contour and Alacritty, and arrow
-   keys after `echoti smkx`.
+   Tested in moor on macOS: arrow keys work after `echoti smkx` in iTerm2,
+   where scrolling still arrives as arrow keys, as expected.
+   Still to do: test in moor in Contour and Alacritty, where scrolling should
+   now be mouse events. See "Testing twin Changes in moor" in
+   [README.md](README.md).
 2. Kitty protocol plumbing, with no visible change: when `CSI ? u` gets an
    answer, enable flags 3. Parse `CSI … u` for Escape and Ctrl keys, drop all
    release events, and reset the flags on exit and suspend. Any gap here

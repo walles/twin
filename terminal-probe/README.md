@@ -2,8 +2,8 @@
 
 A tool for finding out how terminals encode input, made for telling mouse wheel
 / trackpad scrolling apart from arrow key presses. See
-[results.md](results.md) for the goal, the results so far and the proposed
-rules for twin.
+[results.md](results.md) for the goal, the results so far, the proposed rules
+for twin, and the implementation plan with what's left to do.
 
 ## How the Probe Works
 
@@ -64,3 +64,39 @@ Add the results to the table in [results.md](results.md).
   with mouse tracking, so it may not turn scrolling into arrows at all. Step 2
   shows whether it does.
 - Note whether the scrolling was done with a trackpad or a mouse wheel.
+
+## Testing twin Changes in moor
+
+Build moor against the local twin with a `go.work` file outside both repos, so
+neither repo changes. Assuming checkouts in `~/src/moor` and `~/src/twin`:
+
+```sh
+mkdir -p /tmp/moor-work && cd /tmp/moor-work
+rm -f go.work && go work init ~/src/moor ~/src/twin
+cd ~/src/moor
+GOWORK=/tmp/moor-work/go.work go build -o /tmp/moor ./cmd/moor
+```
+
+`GOWORK=/tmp/moor-work/go.work go list -m github.com/walles/twin` prints no
+version when the local twin is used.
+
+Run it with `--trace`, which prints a log to stderr on exit:
+
+```sh
+/tmp/moor --trace ~/src/twin/README.md 2> /tmp/moor-trace.txt
+```
+
+In the log, keys show up as `Handling key event`, and scrolling as `Handling
+mouse event`. In normal viewing mode, arrow keys and scrolling look the same on
+screen, but the search box tells them apart:
+
+1. Type `/twin` and press Enter, so there's a search history.
+2. Type `/` again, press Up (`twin` should appear in the box), then Down.
+3. Scroll down a bit. Where twin reports scrolling as mouse events, the view
+   scrolls and the search box doesn't change. Where it doesn't, scrolling
+   moves through the history, like Up and Down.
+4. Press Escape, then `q`.
+
+To check that twin turns off application cursor keys, run `printf '\e[?1h\e='`
+before starting moor. That's what zsh's `echoti smkx` sends. Up must still
+show the history in step 2.
