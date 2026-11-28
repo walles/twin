@@ -1,0 +1,105 @@
+# Recorded by twin-record, see terminal-probe/README.md
+terminal Terminal.app 2.15, macOS 26.6.2, Swedish layout
+recorded 2026-11-28T22:46:43+01:00
+
+step setup
+result recorded
+read +0.0ms "\x1b]11;rgb:1e1e/1e1e/1e1e\a\x1b[6;2R"
+
+step escape
+result pass
+read +2501.0ms "\x1b"
+
+step down-twice
+result pass
+read +1159.0ms "\x1b[B"
+read +237.9ms "\x1b[B"
+
+step down-hold
+result pass
+read +1566.5ms "\x1b[B"
+read +249.7ms "\x1b[B"
+read +34.5ms "\x1b[B"
+read +33.3ms "\x1b[B"
+read +49.4ms "\x1b[B"
+read +32.5ms "\x1b[B"
+read +30.0ms "\x1b[B"
+read +37.0ms "\x1b[B"
+
+step up-left-right
+result pass
+read +1450.9ms "\x1b[A"
+read +276.2ms "\x1b[D"
+read +201.4ms "\x1b[C"
+
+step alt-arrows
+result fail
+read +1935.1ms "\x1b[A"
+read +324.6ms "\x1b[B"
+
+step page-up-down
+result pass
+read +4882.2ms "\x1b[5~"
+read +423.4ms "\x1b[6~"
+
+step home-end
+result pass
+read +1256.2ms "\x1b[H"
+read +320.8ms "\x1b[F"
+
+step delete
+result pass
+read +1939.8ms "\x1b[3~"
+
+step backspace
+result pass
+read +948.8ms "\x7f"
+
+step enter
+result pass
+read +1497.6ms "\r"
+
+step letters
+result pass
+read +1661.6ms "a"
+read +237.6ms "b"
+read +221.2ms "c"
+
+step shift-letter
+result pass
+read +2216.1ms "A"
+
+step ctrl-b
+result pass
+read +2488.1ms "\x02"
+
+step ctrl-c
+result pass
+read +1322.5ms "\x03"
+
+step ctrl-shift-c
+result skip
+
+step ctrl-c-non-latin
+result pass
+read +19258.6ms "\x1b[<0;67;9M\x1b[<0;67;9m"
+read +1302.0ms "\x03"
+
+step scroll-down
+result recorded
+read +1691.8ms "\x1b[<65;67;9M"
+read +16.6ms "\x1b[<65;67;9M"
+read +16.7ms "\x1b[<65;67;9M"
+read +16.6ms "\x1b[<65;67;9M"
+read +16.6ms "\x1b[<65;67;9M"
+read +16.8ms "\x1b[<65;67;9M"
+read +16.3ms "\x1b[<65;67;9M"
+read +16.7ms "\x1b[<65;67;9M"
+read +16.9ms "\x1b[<65;67;9M"
+read +16.6ms "\x1b[<65;67;9M"
+read +16.7ms "\x1b[<65;67;9M\x1b[<65;67;9M"
+read +16.6ms "\x1b[<65;67;9M\x1b[<65;67;9M"
+read +16.8ms "\x1b[<65;67;9M"
+read +16.6ms "\x1b[<65;67;9M"
+read +16.7ms "\x1b[<65;67;9M"
+read +16.5ms "\x1b[<65;67;9M"
