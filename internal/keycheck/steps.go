@@ -56,7 +56,7 @@ var Steps = []Step{
 	{Name: "delete", Prompt: "Forward Delete (fn-Backspace on a Mac)", Expected: []string{"EventKeyCode KeyDelete"}},
 	{Name: "backspace", Prompt: "Backspace", Expected: []string{"EventKeyCode KeyBackspace"}},
 	{Name: "enter", Prompt: "Enter", Expected: []string{"EventKeyCode KeyEnter"}},
-	{Name: "letters", Prompt: "Type abc", Expected: []string{runePlain + "'a'", runePlain + "'b'", runePlain + "'c'"}},
+	{Name: "letters", Prompt: "Type abc, on a Latin layout", Expected: []string{runePlain + "'a'", runePlain + "'b'", runePlain + "'c'"}},
 	{Name: "shift-letter", Prompt: "Type a capital A, using Shift", Expected: []string{runePlain + "'A'"}},
 	{Name: "ctrl-b", Prompt: "Ctrl-B", Expected: []string{"EventRune '\\x02'"}},
 	{Name: "ctrl-c", Prompt: "Ctrl-C", Expected: []string{ctrlC}},
@@ -67,7 +67,7 @@ var Steps = []Step{
 	},
 	{
 		Name:     "ctrl-c-non-latin",
-		Prompt:   "Switch to a non-Latin layout, like Ukrainian, press Ctrl-C, switch back. Or wait to skip.",
+		Prompt:   "Ctrl-C on a non-Latin layout, like Ukrainian. Switch to one first if needed, or wait to skip.",
 		Expected: []string{ctrlC},
 	},
 	{Name: "scroll-down", Prompt: "Scroll down a bit, with a trackpad or a mouse wheel"},
