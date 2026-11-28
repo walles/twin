@@ -16,23 +16,20 @@ Up behaves the same.
 
 | Terminal | Default                                         | App cursor keys on      | Kitty flags 2 or 3 (`CSI = 3;1 u`)                                                                  |
 | -------- | ----------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------- |
-| Ghostty  | same: `\x1b[B` for both                         | same: `\x1bOB` for both | **differ**: keys `\x1b[1;1:1B`, scrolling `\x1b[B`                                            |
-| foot     | same: `\x1b[B` for both                         | same: `\x1bOB` for both | **differ by timing**: keys `\x1b[B` then a later release, scrolling `\x1b[B\x1b[1;1:3B` in one read |
-| kitty    | same: `\x1b[B` for both                         | not tested              | **differ by timing**: like foot                                                               |
-| Contour  | **differ**: keys `\x1b[B`, scrolling `\x1bOB`   | same: `\x1bOB` for both | **differ**: keys `\x1b[B`, scrolling `\x1bOB`                                                 |
+| Ghostty 1.4.0 | same: `\x1b[B` for both                         | same: `\x1bOB` for both | **differ**: keys `\x1b[1;1:1B`, scrolling `\x1b[B`                                            |
+| foot 1.25.0 | same: `\x1b[B` for both                         | same: `\x1bOB` for both | **differ by timing**: keys `\x1b[B` then a later release, scrolling `\x1b[B\x1b[1;1:3B` in one read |
+| kitty 0.45.0 | same: `\x1b[B` for both                         | not tested              | **differ by timing**: like foot                                                               |
+| Contour 0.7.0.8982 | **differ**: keys `\x1b[B`, scrolling `\x1bOB`   | same: `\x1bOB` for both | **differ**: keys `\x1b[B`, scrolling `\x1bOB`                                                 |
 | tmux 3.6 in Ghostty | same: only key presses arrive, scrolling sends nothing | not tested | not supported (no answer to `CSI ? u`) |
-| VS Code 1.140 (xterm.js) | same: `\x1b[B` for both | not tested | **differ by release**: keys `\x1b[B` then a later release, scrolling `\x1b[B` with no release ever |
-| Alacritty | **differ**: keys `\x1b[B`, scrolling `\x1bOB` | not tested | **differ**: like Contour, keys also get release events |
+| VS Code 1.147.0 (xterm.js) | same: `\x1b[B` for both | not tested | **differ by release**: keys `\x1b[B` then a later release, scrolling `\x1b[B` with no release ever |
+| Alacritty 0.16.1 | **differ**: keys `\x1b[B`, scrolling `\x1bOB` | not tested | **differ**: like Contour, keys also get release events |
 | xterm 407 | same: `\x1b[B` for both | not tested | not supported (no answer to `CSI ? u`) |
-| Konsole  | same: `\x1b[B` for both                         | same: `\x1bOB` for both | not supported (no answer to `CSI ? u`)                                                        |
-| Ptyxis   | same: `\x1b[B` for both                         | same: `\x1bOB` for both | not supported (no answer to `CSI ? u`)                                                        |
+| Konsole 25.12.3 | same: `\x1b[B` for both                         | same: `\x1bOB` for both | not supported (no answer to `CSI ? u`)                                                        |
+| Ptyxis 50.1 (VTE 0.84.0) | same: `\x1b[B` for both                         | same: `\x1bOB` for both | not supported (no answer to `CSI ? u`)                                                        |
 | iTerm2 3.7.9 (macOS) | same: `\x1b[B` for both | not tested | **differ by release**: like VS Code |
 | Terminal.app 2.15 (470.2, macOS 26.6.2) | same: only key presses arrive, scrolling sends nothing | not tested | not supported (no answer to `CSI ? u`) |
 | WezTerm 20240203-110809-5046fc22 (macOS), default config | same: `\x1b[B` for both | not tested | not supported (no answer to `CSI ? u`) |
 | WezTerm 20240203-110809-5046fc22 (macOS), `enable_kitty_keyboard = true` | same: `\x1b[B` for both | not tested | **differ**: keys `\x1b[1;1B`, scrolling `\x1b[B` |
-
-The Linux rows are missing most version numbers. Add them next time, from
-`contour --version`, `alacritty --version` and so on.
 
 Not tested yet: Windows Terminal, Warp. GNOME Terminal, Tilix and Terminator
 are VTE based like Ptyxis, so probably the same.
