@@ -169,7 +169,20 @@ func kittyKeyEventToLegacy(sequence string) (legacy string, isKeyEvent bool) {
 		if control, found := legacyCtrlMapping(number); found {
 			return string(control), true
 		}
+
 		return "", true
+
+	case kittyModifierCtrl | kittyModifierShift:
+		// Shift doesn't change Ctrl-letter in legacy mode. Terminals report
+		// the unshifted key, but accept the shifted one too.
+		if number >= 'A' && number <= 'Z' {
+			number += 'a' - 'A'
+		}
+		if number < 'a' || number > 'z' {
+			return "", true
+		}
+
+		return string(rune(number - 'a' + 1)), true
 
 	default:
 		return "", true

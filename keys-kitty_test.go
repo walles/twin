@@ -35,6 +35,14 @@ func TestConsumeEncodedEventKittyKeys(t *testing.T) {
 	assertEncode(t, "\x1b[32;5u", EventRune{Rune: '\x00'}, "") // Ctrl-Space
 	assertEncode(t, "\x1b[91;5u", EventKeyCode{KeyCode: KeyEscape}, "")
 
+	// Shift doesn't change Ctrl-letter in legacy mode. Terminals report the
+	// unshifted key, but accept the shifted one too.
+	assertEncode(t, "\x1b[99;6u", EventRune{Rune: '\x03'}, "")   // Ctrl-Shift-C
+	assertEncode(t, "\x1b[122;6u", EventRune{Rune: '\x1a'}, "")  // Ctrl-Shift-Z
+	assertEncode(t, "\x1b[67;6u", EventRune{Rune: '\x03'}, "")   // Ctrl-Shift-C
+	assertEncode(t, "\x1b[99;70u", EventRune{Rune: '\x03'}, "")  // Ctrl-Shift-C with Caps Lock
+	assertEncode(t, "\x1b[99;6:2u", EventRune{Rune: '\x03'}, "") // Ctrl-Shift-C repeat
+
 	// Lock keys aren't reported in legacy mode
 	assertEncode(t, "\x1b[99;69u", EventRune{Rune: '\x03'}, "")  // Ctrl-C with Caps Lock
 	assertEncode(t, "\x1b[99;133u", EventRune{Rune: '\x03'}, "") // Ctrl-C with Num Lock
@@ -84,7 +92,6 @@ func TestConsumeEncodedEventKittyReleases(t *testing.T) {
 // either
 func TestConsumeEncodedEventKittyUnhandledKeys(t *testing.T) {
 	assertSilentlyConsumed(t, "\x1b[97;3u")     // Alt-a
-	assertSilentlyConsumed(t, "\x1b[99;6u")     // Ctrl-Shift-C
 	assertSilentlyConsumed(t, "\x1b[57441u")    // Left Shift
 	assertSilentlyConsumed(t, "\x1b[1;5B")      // Ctrl-Down
 	assertSilentlyConsumed(t, "\x1b[99999999u") // Not a Unicode code point
