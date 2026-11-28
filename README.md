@@ -171,6 +171,12 @@ so today either library can drain events non-blockingly before redrawing. But by
 then twin was already built, and it's been running moor — and later
 [ftop](https://github.com/walles/ftop) — in production ever since.
 
+# Seeing what twin reports
+
+`go run ./cmd/twin-events` shows each event twin reports for your key presses
+and mouse wheel, along with twin's log messages. Useful when keys or scrolling
+don't work as expected in some terminal. Ctrl-C or `q` exits.
+
 # Making a new release
 
 1. `git tag --annotate vX.Y.Z`, note the leading `v` in the version number.
