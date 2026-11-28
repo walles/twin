@@ -34,8 +34,10 @@ import (
 const recordingsDir = "terminal-probe/recordings"
 
 // After the expected events, wait this long for more input before passing a
-// step. Catches release events and anything else unexpected.
-const passQuiet = 500 * time.Millisecond
+// step. Catches anything unexpected, like a second Escape. Releases come within
+// about 125ms of the press in iTerm2, and kitty sends its legacy ESC Escape
+// release with flag 2 alone 72ms after the press.
+const passQuiet = 250 * time.Millisecond
 
 // After unexpected events, wait this long for more input before failing a step
 const failQuiet = 3 * time.Second
@@ -111,7 +113,14 @@ func (r *recorder) result(now time.Time) string {
 	defer r.lock.Unlock()
 
 	step := r.currentStep()
-	hasInput := len(r.recording.Steps[r.current].Reads) > 0
+
+	// A late release from the previous step gives no events, so for checked
+	// steps only events count. Otherwise such a release would start the fail
+	// countdown before the person has pressed anything.
+	hasInput := len(r.events) > 0
+	if len(step.Expected) == 0 {
+		hasInput = len(r.recording.Steps[r.current].Reads) > 0
+	}
 	if !hasInput {
 		if now.Sub(r.stepStart) >= skipAfter {
 			return keycheck.ResultSkip
@@ -186,7 +195,7 @@ func main() {
 }
 
 func run(screen twin.Screen, r *recorder) {
-	ticker := time.NewTicker(100 * time.Millisecond)
+	ticker := time.NewTicker(20 * time.Millisecond)
 	defer ticker.Stop()
 
 	for {
