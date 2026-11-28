@@ -110,6 +110,21 @@ func TestProcessInputLegacyEscapeThenKittyRelease(t *testing.T) {
 	assertEvents(t, screen, EventKeyCode{KeyCode: KeyEscape})
 }
 
+// WezTerm's legacy ESC Escape press followed by its kitty protocol release can
+// be split across reads in the middle of the release. That's still one Escape
+// key press.
+func TestProcessInputLegacyEscapeThenSplitKittyRelease(t *testing.T) {
+	screen := newInputTestScreen()
+
+	incomplete := screen.processInput("\x1b\x1b[27;1")
+	assert.Equal(t, incomplete, "\x1b\x1b[27;1")
+	assertEvents(t, screen)
+
+	incomplete = screen.processInput(incomplete + ":3u")
+	assert.Equal(t, incomplete, "")
+	assertEvents(t, screen, EventKeyCode{KeyCode: KeyEscape})
+}
+
 // Legacy Alt combinations start with an ESC too. Without an event type, the
 // ESC is not a separate Escape key press.
 func TestProcessInputLegacyAltPageUpIsNotEscape(t *testing.T) {

@@ -979,6 +979,11 @@ func consumeEncodedEvent(encodedEventSequences string) (*Event, string, bool) {
 	}
 
 	byteLength, incomplete := escapeSequenceByteLength(encodedEventSequences)
+	if strings.HasPrefix(encodedEventSequences, "\x1b\x1b[") {
+		// Possibly an ESC before a kitty key event split across reads, see
+		// consumeEscapeBeforeKittyKeyEvent()
+		_, incomplete = escapeSequenceByteLength(encodedEventSequences[1:])
+	}
 	if incomplete {
 		if len(encodedEventSequences) > maxIncompleteSequenceLength {
 			// Probably not a sequence at all, but something like Alt-]
