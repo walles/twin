@@ -44,9 +44,11 @@ Run these in order, reading the log after each.
 2. Defaults: tap Down twice, then scroll down a bit.
 3. Application cursor keys: `send \x1b[?1h`, same as step 2, then
    `send \x1b[?1l`. Skippable, it has never made a difference.
-4. Only if step 1 showed kitty protocol support: `send \x1b[=2;1u`, then: tap
-   Down twice, hold Down for a second, Ctrl-B, Escape, the letter a, scroll
-   down and up a bit. Then `send \x1b[=0;1u`.
+4. Only if step 1 showed kitty protocol support: `send \x1b[=3;1u`, then: tap
+   Escape once, wait a second, tap Escape again, tap Down twice, hold Down for
+   a second, Ctrl-B, the letter a, scroll down and up a bit. Then
+   `send \x1b[=0;1u`. Flags 3, because with flag 2 alone kitty sends
+   Escape's release as a plain `\x1b`, and a single Escape must stay single.
 
 What to look for: anything that differs between key presses and scrolling, in
 encoding, in what follows in the same read, or in release events.
