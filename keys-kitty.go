@@ -8,13 +8,18 @@ import (
 	"unicode/utf8"
 )
 
-// The kitty keyboard protocol flags we enable: disambiguate escape codes (1)
-// plus report event types (2). Flag 2 alone makes kitty send Escape releases as
-// a legacy ESC, so that one Escape tap looks like two.
+// The kitty keyboard protocol flags we enable: disambiguate escape codes (1),
+// report event types (2) and report alternate keys (4).
+//
+// Flag 2 alone makes kitty send Escape releases as a legacy ESC, so that one
+// Escape tap looks like two.
+//
+// Flag 4 adds the base layout key. Without it, Ctrl-C on a non-Latin layout,
+// like Ukrainian, arrives as Ctrl-С, and legacy mode would have sent \x03.
 //
 // Ref: https://sw.kovidgoyal.net/kitty/keyboard-protocol/#progressive-enhancement
 // Ref: terminal-probe/results.md
-const kittyKeyboardFlags = 3
+const kittyKeyboardFlags = 7
 
 // Example response: "\x1b[?0u", meaning the terminal supports the kitty
 // keyboard protocol and has no flags set.
@@ -26,16 +31,23 @@ type eventKittyKeyboard struct{}
 
 // A kitty keyboard protocol key event, in one of these forms:
 //
-//	CSI number ; modifiers : event-type u
+//	CSI number : shifted-key : base-layout-key ; modifiers : event-type u
 //	CSI 1 ; modifiers : event-type [ABCDHF]
 //	CSI number ; modifiers : event-type ~
 //
-// Everything after the number is optional. Alternate keys (":" after the
-// number) and associated text (a third parameter) need flags we don't enable,
-// but we accept them anyway.
+// Everything after the number is optional. Associated text (a third parameter)
+// needs a flag we don't enable, but we accept it anyway.
 //
 // Ref: https://sw.kovidgoyal.net/kitty/keyboard-protocol/#an-overview
-var kittyKeyEventRegex = regexp.MustCompile(`^\x1b\[([0-9]*)(?::[0-9]*)*(?:;([0-9]*)(?::([0-9]+))?(?:;[0-9:]*)?)?([u~ABCDHF])$`)
+var kittyKeyEventRegex = regexp.MustCompile(`^\x1b\[(?P<number>[0-9]*)(?::[0-9]*(?::(?P<base>[0-9]*))?)?(?:;(?P<modifiers>[0-9]*)(?::(?P<eventType>[0-9]+))?(?:;[0-9:]*)?)?(?P<final>[u~ABCDHF])$`)
+
+var (
+	kittyNumberGroup    = kittyKeyEventRegex.SubexpIndex("number")
+	kittyBaseGroup      = kittyKeyEventRegex.SubexpIndex("base")
+	kittyModifiersGroup = kittyKeyEventRegex.SubexpIndex("modifiers")
+	kittyEventTypeGroup = kittyKeyEventRegex.SubexpIndex("eventType")
+	kittyFinalGroup     = kittyKeyEventRegex.SubexpIndex("final")
+)
 
 const (
 	kittyModifierShift = 1 << 0
@@ -93,7 +105,11 @@ func kittyKeyEventToLegacy(sequence string) (legacy string, isKeyEvent bool) {
 	if match == nil {
 		return "", false
 	}
-	numberString, modifiersString, eventTypeString, final := match[1], match[2], match[3], match[4]
+	numberString := match[kittyNumberGroup]
+	baseString := match[kittyBaseGroup]
+	modifiersString := match[kittyModifiersGroup]
+	eventTypeString := match[kittyEventTypeGroup]
+	final := match[kittyFinalGroup]
 
 	if eventTypeString != "" {
 		// Legacy mode only sends presses and repeats. Reporting releases as
@@ -139,6 +155,17 @@ func kittyKeyEventToLegacy(sequence string) (legacy string, isKeyEvent bool) {
 		return "", true
 	}
 
+	// Legacy mode sends the same Ctrl characters whatever the keyboard layout,
+	// so Ctrl-С on a Ukrainian layout sends the same as Ctrl-C. Go by the base
+	// layout key when the terminal tells us what it is.
+	ctrlKey := number
+	if baseString != "" {
+		ctrlKey, err = strconv.Atoi(baseString)
+		if err != nil {
+			return "", true
+		}
+	}
+
 	switch modifiers {
 	case 0:
 		if keypad, found := kittyKeypadToLegacy[number]; found {
@@ -166,7 +193,7 @@ func kittyKeyEventToLegacy(sequence string) (legacy string, isKeyEvent bool) {
 		return "", true
 
 	case kittyModifierCtrl:
-		if control, found := legacyCtrlMapping(number); found {
+		if control, found := legacyCtrlMapping(ctrlKey); found {
 			return string(control), true
 		}
 
@@ -175,14 +202,14 @@ func kittyKeyEventToLegacy(sequence string) (legacy string, isKeyEvent bool) {
 	case kittyModifierCtrl | kittyModifierShift:
 		// Shift doesn't change Ctrl-letter in legacy mode. Terminals report
 		// the unshifted key, but accept the shifted one too.
-		if number >= 'A' && number <= 'Z' {
-			number += 'a' - 'A'
+		if ctrlKey >= 'A' && ctrlKey <= 'Z' {
+			ctrlKey += 'a' - 'A'
 		}
-		if number < 'a' || number > 'z' {
+		if ctrlKey < 'a' || ctrlKey > 'z' {
 			return "", true
 		}
 
-		return string(rune(number - 'a' + 1)), true
+		return string(rune(ctrlKey - 'a' + 1)), true
 
 	default:
 		return "", true

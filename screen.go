@@ -1109,7 +1109,7 @@ func consumeEscapeBeforeKittyKeyEvent(input string) (event *Event, remainder str
 	}
 
 	match := kittyKeyEventRegex.FindStringSubmatch(input[1 : 1+byteLength])
-	if match == nil || match[3] == "" {
+	if match == nil || match[kittyEventTypeGroup] == "" {
 		// Not a kitty key event, or one without an event type
 		return nil, input, false
 	}
