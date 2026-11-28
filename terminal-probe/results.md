@@ -90,8 +90,10 @@ are VTE based like Ptyxis, so probably the same.
 1. An SS3 arrow (`\x1bOB`) means scrolling. twin never enables application
    cursor keys, so real keys never send that form. Fixes Contour and Alacritty, needs no
    protocol change, no other terminal tested is affected.
-2. Where `CSI ? u` says the kitty protocol is supported, enable flags 3
-   (disambiguate + event types; flag 2 alone breaks Escape in kitty), and:
+2. Where `CSI ? u` says the kitty protocol is supported, enable flags 7
+   (disambiguate + event types + alternate keys; flag 2 alone breaks Escape
+   in kitty, and without flag 4 Ctrl-C doesn't work on non-Latin layouts),
+   and:
    - An arrow with a modifier parameter (`\x1b[1;1B`, `\x1b[1;1:1B`,
      `\x1b[1;1:2B`) is a key press (Ghostty and WezTerm presses, repeats
      everywhere).
@@ -126,23 +128,47 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    keys still work. Contour needed `1007h` to be sent after `?1l`, see
    "Other Observations".
 2. Kitty protocol plumbing, with no visible change: when `CSI ? u` gets an
-   answer, enable flags 3. Parse `CSI … u` for Escape and Ctrl keys, drop all
-   release events, and reset the flags on exit and suspend. Any gap here
-   breaks keys in kitty protocol terminals, so test in all of them.
-   Tested with twin-events on Linux in Ghostty, foot, kitty, Contour,
-   Alacritty and VS Code: Escape, arrows (tapped and held), Alt-arrows,
-   PgUp/PgDn, Home/End, Delete, Backspace, Enter and letters work, releases
-   don't show up, Ctrl-Z and `fg` work, Ctrl-C and `q` exit, and the shell
-   is fine afterwards. Scrolling still arrives as mouse events in Contour and
-   Alacritty. Konsole, without kitty protocol support, works as before.
-   Also tested with twin-events on macOS in iTerm2, same results, and in
-   WezTerm 20240203-110809-5046fc22 with `enable_kitty_keyboard = true`, same
-   results except that Delete arrives as `'\b'` (Ctrl-H) instead of
-   KeyDelete. That's a known WezTerm bug, any kitty protocol program gets
-   the same. The bug report was closed as not planned, and 20240203 is still
-   the latest WezTerm release
-   ([#4785](https://github.com/wez/wezterm/issues/4785)).
-   Tested in moor in Ghostty. Not tested: keypad keys, Windows Terminal.
+   answer, enable flags 7. Parse `CSI … u` for Escape and Ctrl keys, using
+   the base layout key from flag 4 for Ctrl, drop all release events, and
+   reset the flags on exit and suspend. Any gap here breaks keys in kitty
+   protocol terminals, so test in all of them.
+
+   Status, on branch `johan/kitty-keyboard`: implemented, and recorded with
+   [twin-record](README.md#recording-a-terminal) on macOS with flags 7 in
+   iTerm2 3.7.9 (Swedish and Ukrainian layouts), WezTerm
+   20240203-110809-5046fc22 with `enable_kitty_keyboard = true`, kitty
+   0.48.2 and Terminal.app 2.15, see [recordings/](recordings/). All pass
+   except:
+   - WezTerm sends Delete as `'\b'` (Ctrl-H) instead of `\x1b[3~`, a known
+     WezTerm bug, closed as not planned
+     ([#4785](https://github.com/wez/wezterm/issues/4785)). Any kitty
+     protocol program gets the same.
+   - Terminal.app sends Option-Up and Option-Down as plain Up and Down by
+     default. Its Option-Left and Option-Right are `ESC b` and `ESC f`,
+     which twin now reports as Alt-Left and Alt-Right.
+   - Ctrl-Shift-C is skipped in WezTerm and kitty, which copy on it.
+
+   Left to do before merging:
+   - Record with twin-record on macOS in Ghostty, and on Linux in Ghostty,
+     foot, kitty, Contour, Alacritty, VS Code and Konsole. Those were tested
+     by hand with flags 3 only, see below. Use a non-Latin layout for the
+     `ctrl-c-non-latin` step where possible.
+   - Recordings made before the `alt-left-right` step existed (iTerm2,
+     WezTerm, kitty) lack it. Record them again at some point.
+   - By hand, since twin-record can't: Ctrl-Z and `fg`, the shell after
+     exit, and moor (see README.md).
+   - Code review leftovers, all minor: bracketed paste markers
+     (`\x1b[200~`) are logged as unhandled kitty key events, and a few
+     blocks ending in `return` in keys-kitty.go lack a blank line after
+     them.
+
+   Earlier manual testing, with flags 3: with twin-events on Linux in
+   Ghostty, foot, kitty, Contour, Alacritty and VS Code: Escape, arrows
+   (tapped and held), Alt-arrows, PgUp/PgDn, Home/End, Delete, Backspace,
+   Enter and letters work, releases don't show up, Ctrl-Z and `fg` work,
+   Ctrl-C and `q` exit, and the shell is fine afterwards. Scrolling still
+   arrives as mouse events in Contour and Alacritty. Konsole, without kitty
+   protocol support, works as before. Tested in moor in Ghostty.
 3. Rule 2 for terminals where the encoding tells keys from scrolling (Ghostty,
    WezTerm, foot, kitty): report scrolling as mouse wheel events. Needs no
    moor changes.
