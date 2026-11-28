@@ -135,8 +135,14 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    don't show up, Ctrl-Z and `fg` work, Ctrl-C and `q` exit, and the shell
    is fine afterwards. Scrolling still arrives as mouse events in Contour and
    Alacritty. Konsole, without kitty protocol support, works as before.
-   Tested in moor in Ghostty. Not tested: keypad keys, iTerm2, WezTerm,
-   Windows Terminal.
+   Also tested with twin-events on macOS in iTerm2, same results, and in
+   WezTerm 20240203-110809-5046fc22 with `enable_kitty_keyboard = true`, same
+   results except that Delete arrives as `'\b'` (Ctrl-H) instead of
+   KeyDelete. That's a known WezTerm bug, any kitty protocol program gets
+   the same. The bug report was closed as not planned, and 20240203 is still
+   the latest WezTerm release
+   ([#4785](https://github.com/wez/wezterm/issues/4785)).
+   Tested in moor in Ghostty. Not tested: keypad keys, Windows Terminal.
 3. Rule 2 for terminals where the encoding tells keys from scrolling (Ghostty,
    WezTerm, foot, kitty): report scrolling as mouse wheel events. Needs no
    moor changes.
