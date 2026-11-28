@@ -137,8 +137,8 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    [twin-record](README.md#recording-a-terminal) on macOS with flags 7 in
    iTerm2 3.7.9 (Swedish and Ukrainian layouts), WezTerm
    20240203-110809-5046fc22 with `enable_kitty_keyboard = true`, kitty
-   0.48.2 and Terminal.app 2.15, see [recordings/](recordings/). All pass
-   except:
+   0.48.2, Ghostty 1.3.1 and Terminal.app 2.15, see
+   [recordings/](recordings/). All pass except:
    - WezTerm sends Delete as `'\b'` (Ctrl-H) instead of `\x1b[3~`, a known
      WezTerm bug, closed as not planned
      ([#4785](https://github.com/wez/wezterm/issues/4785)). Any kitty
@@ -149,8 +149,8 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    - Ctrl-Shift-C is skipped in WezTerm and kitty, which copy on it.
 
    Left to do before merging:
-   - Record with twin-record on macOS in Ghostty, and on Linux in Ghostty,
-     foot, kitty, Contour, Alacritty, VS Code and Konsole. Those were tested
+   - Record with twin-record on Linux in Ghostty, foot, kitty, Contour,
+     Alacritty, VS Code and Konsole. Those were tested
      by hand with flags 3 only, see below. Use a non-Latin layout for the
      `ctrl-c-non-latin` step where possible.
    - Recordings made before the `alt-left-right` step existed (iTerm2,
