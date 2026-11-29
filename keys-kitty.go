@@ -156,11 +156,14 @@ func kittyKeyEventToLegacy(sequence string) (legacy string, isKeyEvent bool) {
 		return "", true
 	}
 
-	// Legacy mode sends the same Ctrl characters whatever the keyboard layout,
-	// so Ctrl-С on a Ukrainian layout sends the same as Ctrl-C. Go by the base
-	// layout key when the terminal tells us what it is.
+	// For ASCII keys, legacy mode sends the Ctrl character of the key as typed,
+	// so Ctrl-C on Dvorak, where C is on the I key, still sends \x03. Other
+	// keys have no legacy Ctrl characters, so legacy mode goes by the base
+	// layout key instead, and Ctrl-С on a Ukrainian layout sends the same as
+	// Ctrl-C.
 	ctrlKey := number
-	if baseString != "" {
+	isAscii := number < utf8.RuneSelf
+	if !isAscii && baseString != "" {
 		ctrlKey, err = strconv.Atoi(baseString)
 		if err != nil {
 			return "", true
