@@ -105,6 +105,7 @@ func kittyKeyEventToLegacy(sequence string) (legacy string, isKeyEvent bool) {
 	if match == nil {
 		return "", false
 	}
+
 	numberString := match[kittyNumberGroup]
 	baseString := match[kittyBaseGroup]
 	modifiersString := match[kittyModifiersGroup]
@@ -127,6 +128,7 @@ func kittyKeyEventToLegacy(sequence string) (legacy string, isKeyEvent bool) {
 		if err != nil || parsed < 1 {
 			return "", true
 		}
+
 		modifiers = parsed - 1
 	}
 

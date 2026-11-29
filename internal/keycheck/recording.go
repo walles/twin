@@ -93,6 +93,7 @@ func ParseRecording(reader io.Reader) (Recording, error) {
 			if err != nil {
 				return Recording{}, fmt.Errorf("line %d: %w", lineNumber, err)
 			}
+
 			recording.Recorded = recorded
 
 		case "step":
@@ -103,16 +104,19 @@ func ParseRecording(reader io.Reader) (Recording, error) {
 			if step == nil {
 				return Recording{}, fmt.Errorf("line %d: result before any step", lineNumber)
 			}
+
 			step.Result = value
 
 		case "read":
 			if step == nil {
 				return Recording{}, fmt.Errorf("line %d: read before any step", lineNumber)
 			}
+
 			read, err := parseRead(value)
 			if err != nil {
 				return Recording{}, fmt.Errorf("line %d: %w", lineNumber, err)
 			}
+
 			step.Reads = append(step.Reads, read)
 
 		default:

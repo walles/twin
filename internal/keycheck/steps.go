@@ -89,6 +89,7 @@ func (step Step) Matches(events []string) bool {
 		if len(events) < step.AtLeast {
 			return false
 		}
+
 		for _, event := range events {
 			if event != step.Expected[0] {
 				return false
@@ -101,6 +102,7 @@ func (step Step) Matches(events []string) bool {
 	if len(events) != len(step.Expected) {
 		return false
 	}
+
 	for i, event := range events {
 		if event != step.Expected[i] {
 			return false

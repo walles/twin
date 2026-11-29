@@ -147,6 +147,7 @@ func (r *recorder) result(now time.Time) string {
 	if step.Matches(r.events) && quiet >= passQuiet {
 		return keycheck.ResultPass
 	}
+
 	if quiet >= failQuiet {
 		return keycheck.ResultFail
 	}
@@ -212,6 +213,7 @@ func run(screen twin.Screen, r *recorder) {
 			if _, isExit := event.(twin.EventExit); isExit {
 				return
 			}
+
 			if _, isResize := event.(twin.EventResize); isResize {
 				// Not input, just redraw
 				continue
