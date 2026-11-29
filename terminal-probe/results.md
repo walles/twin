@@ -176,10 +176,6 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
      WezTerm, kitty) lack it. Record them again at some point.
    - By hand, since twin-record can't: Ctrl-Z and `fg`, the shell after
      exit, and moor (see README.md).
-   - Code review leftovers, all minor: bracketed paste markers
-     (`\x1b[200~`) are logged as unhandled kitty key events, and a few
-     blocks ending in `return` in keys-kitty.go lack a blank line after
-     them.
 
    Earlier manual testing, with flags 3: with twin-events on Linux in
    Ghostty, foot, kitty, Contour, Alacritty and VS Code: Escape, arrows

@@ -144,6 +144,7 @@ func kittyKeyEventToLegacy(sequence string) (legacy string, isKeyEvent bool) {
 			if final == "~" {
 				return "\x1b[" + numberString + "~", true
 			}
+
 			return "\x1b[" + final, true
 		}
 
@@ -171,6 +172,7 @@ func kittyKeyEventToLegacy(sequence string) (legacy string, isKeyEvent bool) {
 		if keypad, found := kittyKeypadToLegacy[number]; found {
 			return keypad, true
 		}
+
 		if number >= 57344 && number <= 63743 {
 			// Some other functional key, from the Unicode Private Use Area
 			return "", true
@@ -190,6 +192,7 @@ func kittyKeyEventToLegacy(sequence string) (legacy string, isKeyEvent bool) {
 			// Shift doesn't change these in legacy mode
 			return string(rune(number)), true
 		}
+
 		return "", true
 
 	case kittyModifierCtrl:
@@ -236,5 +239,6 @@ func legacyCtrlMapping(key int) (rune, bool) {
 	case key == '?' || key == '8':
 		return '\x7f', true
 	}
+
 	return 0, false
 }
