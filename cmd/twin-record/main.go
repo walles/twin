@@ -76,6 +76,12 @@ func (r *recorder) onRawInput(input string) {
 	}
 	r.lastReadTime = now
 
+	if r.current >= len(r.recording.Steps) {
+		// The step in progress was dropped when quitting early, and twin's
+		// input goroutine may still deliver input after that
+		return
+	}
+
 	step := &r.recording.Steps[r.current]
 	step.Reads = append(step.Reads, keycheck.Read{Delay: delay, Input: input})
 }
