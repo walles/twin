@@ -176,11 +176,14 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
      ([vscode#190629](https://github.com/microsoft/vscode/issues/190629)),
      so both Alt-arrow steps are skipped.
 
-   Left to do before merging:
-   - By hand on macOS, since twin-record can't: Ctrl-Z and `fg`, the shell
-     after exit, and moor (see README.md). Done on Linux: twin-events in
-     Ghostty 1.4.0 (kitty protocol) and Konsole 25.12.3 (legacy), and moor
-     in Ghostty, with and without `printf '\e[?1h\e='` first.
+   Tested by hand, since twin-record can't: Ctrl-Z and `fg`, the shell
+   after exit, and moor (see README.md), with and without
+   `printf '\e[?1h\e='` first. On Linux, twin-events in Ghostty 1.4.0
+   (kitty protocol) and Konsole 25.12.3 (legacy), and moor in Ghostty. On
+   macOS, all of it in iTerm2 3.7.9 (kitty protocol) and Terminal.app 2.15
+   (legacy). In moor, scrolling moved through the search history in iTerm2,
+   which sends it as plain arrows, see step 4. Terminal.app scrolled the
+   view, since twin uses mouse tracking there.
 
    The iTerm2 Ukrainian layout recording predates the `alt-left-right` step.
    It isn't recorded again, since only its Ctrl and letter steps differ from
