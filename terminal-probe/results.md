@@ -20,6 +20,7 @@ Up behaves the same.
 | foot 1.25.0 | same: `\x1b[B` for both                         | same: `\x1bOB` for both | **differ by timing**: keys `\x1b[B` then a later release, scrolling `\x1b[B\x1b[1;1:3B` in one read |
 | kitty 0.45.0 | same: `\x1b[B` for both                         | not tested              | **differ by timing**: like foot                                                               |
 | Contour 0.7.0.8982 | **differ**: keys `\x1b[B`, scrolling `\x1bOB`   | same: `\x1bOB` for both | **differ**: keys `\x1b[B`, scrolling `\x1bOB`                                                 |
+| Contour 0.8.0.9335 | same: `\x1b[B` for both (from twin-record) | not tested | not tested |
 | tmux 3.6 in Ghostty | same: only key presses arrive, scrolling sends nothing | not tested | not supported (no answer to `CSI ? u`) |
 | VS Code 1.147.0 (xterm.js) | same: `\x1b[B` for both | not tested | **differ by release**: keys `\x1b[B` then a later release, scrolling `\x1b[B` with no release ever |
 | Alacritty 0.16.1 | **differ**: keys `\x1b[B`, scrolling `\x1bOB` | not tested | **differ**: like Contour, keys also get release events |
@@ -46,8 +47,9 @@ are VTE based like Ptyxis, so probably the same.
   The 0.6.3 source does the same. From 0.8.0, scrolling follows DECCKM like
   in other terminals
   ([Terminal.cpp](https://github.com/contour-terminal/contour/blob/v0.8.0.9335/src/vtbackend/screen/Terminal.cpp#L7244)),
-  so keys and scrolling both send `\x1b[B` and can't be told apart. Not
-  tested, only read from the source.
+  so keys and scrolling both send `\x1b[B` and can't be told apart. The
+  [Contour 0.8.0.9335 recording](recordings/contour-0.8.0.9335-linux.txt)
+  confirms this in legacy mode.
 - VS Code 1.147.0 on Linux sends Alt-arrows as Ctrl-arrows (`\x1b[1;5A`),
   with or without the kitty protocol, so twin doesn't see them as Alt-arrows.
 - Horizontal trackpad scrolling sends nothing in Ghostty with 1007. WezTerm
@@ -88,8 +90,8 @@ are VTE based like Ptyxis, so probably the same.
 ## Possible Rules for twin
 
 1. An SS3 arrow (`\x1bOB`) means scrolling. twin never enables application
-   cursor keys, so real keys never send that form. Fixes Contour and Alacritty, needs no
-   protocol change, no other terminal tested is affected.
+   cursor keys, so real keys never send that form. Fixes Contour 0.7 and
+   Alacritty, needs no protocol change, no other terminal tested is affected.
 2. Where `CSI ? u` says the kitty protocol is supported, enable flags 7
    (disambiguate + event types + alternate keys; flag 2 alone breaks Escape
    in kitty, and without flag 4 Ctrl-C doesn't work on non-Latin layouts),
@@ -105,6 +107,9 @@ are VTE based like Ptyxis, so probably the same.
      immediately), and when its release arrives, report it, so moor can do
      keyboard-only actions on release. Costs about 100ms latency for those
      actions only, and needs no per-terminal learning.
+   Except in Contour, Alacritty and VS Code, which send no kitty base layout
+   key, so flag 4 can't fix Ctrl-C on non-Latin layouts there. See step 2 of
+   the implementation plan.
 3. Everything else is unknown, and moor keeps today's behavior.
 
 Rule 2 requires twin to parse `CSI … u` for Ctrl keys and Escape, and to drop
@@ -172,23 +177,28 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
      so both Alt-arrow steps are skipped.
 
    Left to do before merging:
-   - Recordings made before the `alt-left-right` step existed (iTerm2,
-     WezTerm, kitty) lack it. Record them again at some point.
    - By hand on macOS, since twin-record can't: Ctrl-Z and `fg`, the shell
      after exit, and moor (see README.md). Done on Linux: twin-events in
      Ghostty 1.4.0 (kitty protocol) and Konsole 25.12.3 (legacy), and moor
      in Ghostty, with and without `printf '\e[?1h\e='` first.
+
+   The iTerm2 Ukrainian layout recording predates the `alt-left-right` step.
+   It isn't recorded again, since only its Ctrl and letter steps differ from
+   the Swedish layout one.
 
    Earlier manual testing, with flags 3: with twin-events on Linux in
    Ghostty, foot, kitty, Contour, Alacritty and VS Code: Escape, arrows
    (tapped and held), Alt-arrows, PgUp/PgDn, Home/End, Delete, Backspace,
    Enter and letters work, releases don't show up, Ctrl-Z and `fg` work,
    Ctrl-C and `q` exit, and the shell is fine afterwards. Scrolling still
-   arrives as mouse events in Contour and Alacritty. Konsole, without kitty
+   arrived as mouse events in Contour (version not noted) and Alacritty.
+   Contour 0.8 in legacy mode, which twin now uses there, sends scrolling as
+   plain arrows, see "Other Observations". Konsole, without kitty
    protocol support, works as before. Tested in moor in Ghostty.
 3. Rule 2 for terminals where the encoding tells keys from scrolling (Ghostty,
    WezTerm, foot, kitty): report scrolling as mouse wheel events. Needs no
    moor changes.
-4. Release based detection for iTerm2 and VS Code, where only a real key press
-   gets a release event. Needs a new twin event and moor changes. Decide after
-   steps 1-3 have shipped.
+4. Release based detection for iTerm2, where only a real key press gets a
+   release event. VS Code works the same way, but twin doesn't enable the
+   kitty protocol there until xterm.js sends base layout keys. Needs a new
+   twin event and moor changes. Decide after steps 1-3 have shipped.
