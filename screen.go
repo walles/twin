@@ -360,6 +360,16 @@ func NewScreen(options Options) (Screen, error) {
 	alternateScroll := screen.terminalAlternateScroll
 	screen.kittyKeyboard = screen.terminalKittyKeyboard
 	screen.terminalPropertiesLock.Unlock()
+
+	if screen.kittyKeyboard && os.Getenv("TERM_PROGRAM") == "contour" {
+		// Contour 0.8.0.9335 sends no base layout key, so with a non-Latin
+		// layout we can't tell that Ctrl-С is Ctrl-C. Without the kitty
+		// protocol, Contour sends ^C for it.
+		//
+		// Ref: https://github.com/contour-terminal/contour/issues/2435
+		log.Info("Contour detected, not enabling the kitty keyboard protocol, see https://github.com/contour-terminal/contour/issues/2435")
+		screen.kittyKeyboard = false
+	}
 	screen.mouseTracking = shouldEnableMouseTracking(options.MouseMode, alternateScroll, terminalHasArrowKeysEmulation)
 
 	if screen.kittyKeyboard {

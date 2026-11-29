@@ -137,7 +137,8 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    [twin-record](README.md#recording-a-terminal) on macOS with flags 7 in
    iTerm2 3.7.9 (Swedish and Ukrainian layouts), WezTerm
    20240203-110809-5046fc22 with `enable_kitty_keyboard = true`, kitty
-   0.48.2, Ghostty 1.3.1 and Terminal.app 2.15, see
+   0.48.2, Ghostty 1.3.1 and Terminal.app 2.15, and on Linux in Ghostty
+   1.4.0, foot 1.25.0, kitty 0.45.0 and Contour 0.8.0.9335, see
    [recordings/](recordings/). All pass except:
    - WezTerm sends Delete as `'\b'` (Ctrl-H) instead of `\x1b[3~`, a known
      WezTerm bug, closed as not planned
@@ -146,13 +147,19 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    - Terminal.app sends Option-Up and Option-Down as plain Up and Down by
      default. Its Option-Left and Option-Right are `ESC b` and `ESC f`,
      which twin now reports as Alt-Left and Alt-Right.
-   - Ctrl-Shift-C is skipped in WezTerm and kitty, which copy on it.
+   - Ctrl-Shift-C is skipped in WezTerm, kitty and foot, which copy on it.
+   - Contour sends no kitty base layout key, so with a non-Latin layout
+     Ctrl-С can't be told from other keys
+     ([contour#2435](https://github.com/contour-terminal/contour/issues/2435)).
+     Twin therefore doesn't enable the kitty protocol in Contour
+     (`TERM_PROGRAM=contour`), where legacy mode sends `^C` for it. In
+     legacy mode, Contour sends Ctrl-Shift-C as a plain `C`. Its
+     `down-hold` step failed only because the key was held too briefly.
 
    Left to do before merging:
-   - Record with twin-record on Linux in Ghostty, foot, kitty, Contour,
-     Alacritty, VS Code and Konsole. Those were tested
-     by hand with flags 3 only, see below. Use a non-Latin layout for the
-     `ctrl-c-non-latin` step where possible.
+   - Record with twin-record on Linux in Alacritty, VS Code and Konsole.
+     Those were tested by hand with flags 3 only, see below. Use a non-Latin
+     layout for the `ctrl-c-non-latin` step where possible.
    - Recordings made before the `alt-left-right` step existed (iTerm2,
      WezTerm, kitty) lack it. Record them again at some point.
    - By hand, since twin-record can't: Ctrl-Z and `fg`, the shell after

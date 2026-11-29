@@ -1,0 +1,126 @@
+# Recorded by twin-record, see terminal-probe/README.md
+terminal Contour 0.8.0.9335, Linux
+recorded 2026-11-29T09:58:02+01:00
+
+step setup
+result recorded
+read +0.0ms "\x1b]11;rgb:1a1a/1717/1616\x1b\\\x1b[?1007;1$y\x1b[?0u\x1b[24;1R"
+
+step escape
+result pass
+read +2037.4ms "\x1b"
+
+step down-twice
+result pass
+read +1410.7ms "\x1b[B"
+read +338.2ms "\x1b[B"
+
+step down-hold
+result fail
+read +1117.9ms "\x1b[B"
+read +514.7ms "\x1b[B"
+read +30.1ms "\x1b[B"
+read +30.6ms "\x1b[B"
+
+step up-left-right
+result pass
+read +4120.2ms "\x1b[A"
+read +162.9ms "\x1b[D"
+read +181.5ms "\x1b[C"
+
+step alt-arrows
+result pass
+read +2097.3ms "\x1b[1;3A"
+read +432.1ms "\x1b[1;3B"
+
+step alt-left-right
+result pass
+read +1287.2ms "\x1b[1;3D"
+read +307.7ms "\x1b[1;3C"
+
+step page-up-down
+result pass
+read +1581.5ms "\x1b[5~"
+read +227.8ms "\x1b[6~"
+
+step home-end
+result pass
+read +832.5ms "\x1b[H"
+read +212.0ms "\x1b[F"
+
+step delete
+result pass
+read +1537.7ms "\x1b[3~"
+
+step backspace
+result pass
+read +769.3ms "\x7f"
+
+step enter
+result pass
+read +1281.7ms "\r"
+
+step letters
+result pass
+read +1361.7ms "a"
+read +210.9ms "b"
+read +209.3ms "c"
+
+step shift-letter
+result pass
+read +1449.0ms "A"
+
+step ctrl-b
+result pass
+read +2016.0ms "\x02"
+
+step ctrl-c
+result pass
+read +2034.5ms "\x03"
+
+step ctrl-shift-c
+result fail
+read +2574.6ms "C"
+
+step ctrl-c-non-latin
+result pass
+read +10398.4ms "\x03"
+
+step scroll-down
+result recorded
+read +2423.5ms "\x1b[B\x1b[B\x1b[B"
+read +7.7ms "\x1b[B\x1b[B\x1b[B"
+read +15.9ms "\x1b[B\x1b[B\x1b[B"
+read +9.8ms "\x1b[B\x1b[B\x1b[B"
+read +6.7ms "\x1b[B\x1b[B\x1b[B"
+read +16.1ms "\x1b[B\x1b[B\x1b[B"
+read +8.4ms "\x1b[B\x1b[B\x1b[B"
+read +15.7ms "\x1b[B\x1b[B\x1b[B"
+read +8.2ms "\x1b[B\x1b[B\x1b[B"
+read +7.8ms "\x1b[B\x1b[B\x1b[B"
+read +8.0ms "\x1b[B\x1b[B\x1b[B"
+read +8.7ms "\x1b[B\x1b[B\x1b[B"
+read +7.6ms "\x1b[B\x1b[B\x1b[B"
+read +8.3ms "\x1b[B\x1b[B\x1b[B"
+read +8.1ms "\x1b[B\x1b[B\x1b[B"
+read +8.2ms "\x1b[B\x1b[B\x1b[B"
+read +16.0ms "\x1b[B\x1b[B\x1b[B"
+read +51.4ms "\x1b[B\x1b[B\x1b[B"
+read +328.0ms "\x1b[B\x1b[B\x1b[B"
+read +32.8ms "\x1b[B\x1b[B\x1b[B"
+read +15.9ms "\x1b[B\x1b[B\x1b[B"
+read +8.1ms "\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B"
+read +8.2ms "\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B"
+read +8.3ms "\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B"
+read +8.1ms "\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B"
+read +7.6ms "\x1b[B\x1b[B\x1b[B"
+read +8.3ms "\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B"
+read +8.1ms "\x1b[B\x1b[B\x1b[B"
+read +8.0ms "\x1b[B\x1b[B\x1b[B"
+read +8.4ms "\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B"
+read +7.8ms "\x1b[B\x1b[B\x1b[B"
+read +8.4ms "\x1b[B\x1b[B\x1b[B"
+read +7.9ms "\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B"
+read +8.5ms "\x1b[B\x1b[B\x1b[B"
+read +7.4ms "\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B"
+read +7.9ms "\x1b[B\x1b[B\x1b[B"
