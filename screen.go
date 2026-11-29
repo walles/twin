@@ -646,6 +646,11 @@ func (screen *terminalScreen) onWindowResized() {
 // Without the kitty base layout key, a non-Latin layout makes Ctrl-С (on the C
 // key) arrive as Ctrl plus a non-Latin letter, so we can't tell it's Ctrl-C.
 // These terminals send ^C for it in legacy mode, so we stay there.
+//
+// Detection is by environment variables, which usually don't reach a remote
+// host over ssh. There, these terminals get the kitty protocol, and Ctrl keys
+// on non-Latin layouts don't work. See terminal-probe/results.md for a
+// possible follow-up.
 func terminalLacksKittyBaseLayoutKey() bool {
 	// Contour 0.8.0.9335, reported as:
 	// https://github.com/contour-terminal/contour/issues/2435

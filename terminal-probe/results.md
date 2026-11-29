@@ -176,6 +176,13 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
      ([vscode#190629](https://github.com/microsoft/vscode/issues/190629)),
      so both Alt-arrow steps are skipped.
 
+   Contour, Alacritty and VS Code are detected by environment variables,
+   which usually don't reach a remote host over ssh. There, they get the
+   kitty protocol, and Ctrl keys on non-Latin layouts don't work. Possible
+   follow-up: ask the terminal for its name with XTVERSION (`CSI > 0 q`)
+   and wait for the answer before enabling the kitty protocol. Run probe.py
+   first to see which of the three terminals answer it.
+
    Tested by hand, since twin-record can't: Ctrl-Z and `fg`, the shell
    after exit, and moor (see README.md), with and without
    `printf '\e[?1h\e='` first. On Linux, twin-events in Ghostty 1.4.0
