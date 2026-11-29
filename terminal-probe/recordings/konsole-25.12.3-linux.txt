@@ -1,0 +1,103 @@
+# Recorded by twin-record, see terminal-probe/README.md
+terminal Konsole 25.12.3, Linux
+recorded 2026-11-29T16:51:55+01:00
+
+step setup
+result recorded
+read +0.0ms "\x1b]11;rgb:2323/2626/2727\a\x1b[5;1R"
+
+step escape
+result pass
+read +1787.1ms "\x1b"
+
+step down-twice
+result pass
+read +1427.0ms "\x1b[B"
+read +283.4ms "\x1b[B"
+
+step down-hold
+result pass
+read +1166.1ms "\x1b[B"
+read +524.2ms "\x1b[B"
+read +30.9ms "\x1b[B"
+read +31.5ms "\x1b[B"
+read +29.9ms "\x1b[B"
+read +30.1ms "\x1b[B"
+read +29.9ms "\x1b[B"
+read +30.4ms "\x1b[B"
+read +32.0ms "\x1b[B"
+
+step up-left-right
+result pass
+read +1405.5ms "\x1b[A"
+read +167.6ms "\x1b[D"
+read +210.4ms "\x1b[C"
+
+step alt-arrows
+result pass
+read +1940.8ms "\x1b[1;3A"
+read +224.1ms "\x1b[1;3B"
+
+step alt-left-right
+result pass
+read +1275.8ms "\x1b[1;3D"
+read +200.0ms "\x1b[1;3C"
+
+step page-up-down
+result pass
+read +2397.5ms "\x1b[5~"
+read +271.9ms "\x1b[6~"
+
+step home-end
+result pass
+read +1611.2ms "\x1b[H"
+read +183.3ms "\x1b[F"
+
+step delete
+result pass
+read +2071.6ms "\x1b[3~"
+
+step backspace
+result pass
+read +1249.0ms "\x7f"
+
+step enter
+result pass
+read +1551.0ms "\r"
+
+step letters
+result pass
+read +1686.2ms "a"
+read +189.9ms "b"
+read +255.3ms "c"
+
+step shift-letter
+result pass
+read +2000.9ms "A"
+
+step ctrl-b
+result pass
+read +2580.8ms "\x02"
+
+step ctrl-c
+result pass
+read +1297.1ms "\x03"
+
+step ctrl-shift-c
+result pass
+read +2215.1ms "\x03"
+
+step ctrl-c-non-latin
+result pass
+read +7265.0ms "\x03"
+
+step scroll-down
+result recorded
+read +2638.3ms "\x1b[B"
+read +404.4ms "\x1b[B"
+read +16.7ms "\x1b[B"
+read +7.6ms "\x1b[B"
+read +8.5ms "\x1b[B"
+read +7.9ms "\x1b[B"
+read +8.3ms "\x1b[B\x1b[B"
+read +7.2ms "\x1b[B"

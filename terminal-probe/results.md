@@ -138,8 +138,9 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    iTerm2 3.7.9 (Swedish and Ukrainian layouts), WezTerm
    20240203-110809-5046fc22 with `enable_kitty_keyboard = true`, kitty
    0.48.2, Ghostty 1.3.1 and Terminal.app 2.15, and on Linux in Ghostty
-   1.4.0, foot 1.25.0, kitty 0.45.0, Contour 0.8.0.9335, Alacritty 0.16.1
-   and VS Code 1.148.0, see
+   1.4.0, foot 1.25.0, kitty 0.45.0, Contour 0.8.0.9335, Alacritty 0.16.1,
+   VS Code 1.148.0 and Konsole 25.12.3 (no kitty protocol support, so
+   legacy mode), see
    [recordings/](recordings/). All pass except:
    - WezTerm sends Delete as `'\b'` (Ctrl-H) instead of `\x1b[3~`, a known
      WezTerm bug, closed as not planned
@@ -171,9 +172,6 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
      so both Alt-arrow steps are skipped.
 
    Left to do before merging:
-   - Record with twin-record on Linux in Konsole.
-     Those were tested by hand with flags 3 only, see below. Use a non-Latin
-     layout for the `ctrl-c-non-latin` step where possible.
    - Recordings made before the `alt-left-right` step existed (iTerm2,
      WezTerm, kitty) lack it. Record them again at some point.
    - By hand, since twin-record can't: Ctrl-Z and `fg`, the shell after
