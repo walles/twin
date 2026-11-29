@@ -663,6 +663,13 @@ func terminalLacksKittyBaseLayoutKey() bool {
 		return true
 	}
 
+	// VS Code 1.148.0, whose xterm.js doesn't send the base layout key:
+	// https://github.com/xtermjs/xterm.js/issues/5882
+	if os.Getenv("TERM_PROGRAM") == "vscode" {
+		log.Info("VS Code detected, not enabling the kitty keyboard protocol since it sends no base layout key")
+		return true
+	}
+
 	return false
 }
 

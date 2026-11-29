@@ -1,0 +1,116 @@
+# Recorded by twin-record, see terminal-probe/README.md
+terminal VS Code 1.148.0, Linux
+recorded 2026-11-29T13:20:46+01:00
+
+step setup
+result recorded
+read +0.0ms "\x1b]11;rgb:1e1e/1e1e/1e1e\x1b\\"
+read +0.5ms "\x1b[?1007;0$y"
+read +0.5ms "\x1b[?0u"
+read +0.2ms "\x1b[15;1R"
+
+step escape
+result pass
+read +1806.9ms "\x1b"
+
+step down-twice
+result pass
+read +1463.6ms "\x1b[B"
+read +388.5ms "\x1b[B"
+
+step down-hold
+result pass
+read +2770.4ms "\x1b[B"
+read +499.7ms "\x1b[B"
+read +30.3ms "\x1b[B"
+read +29.3ms "\x1b[B"
+read +30.6ms "\x1b[B"
+read +30.2ms "\x1b[B"
+read +29.6ms "\x1b[B"
+read +30.5ms "\x1b[B"
+read +30.1ms "\x1b[B"
+read +30.1ms "\x1b[B"
+read +30.5ms "\x1b[B"
+
+step up-left-right
+result pass
+read +3270.0ms "\x1b[A"
+read +261.6ms "\x1b[D"
+read +255.4ms "\x1b[C"
+
+step alt-arrows
+result skip
+read +2190.2ms "\x1b[1;5A"
+read +403.0ms "\x1b[1;5B"
+
+step alt-left-right
+result skip
+read +13788.0ms "\x1b[1;5D"
+read +347.6ms "\x1b[1;5C"
+
+step page-up-down
+result pass
+read +15951.7ms "\x1b[5~"
+read +290.2ms "\x1b[6~"
+
+step home-end
+result pass
+read +1353.1ms "\x1b[H"
+read +272.2ms "\x1b[F"
+
+step delete
+result pass
+read +1576.9ms "\x1b[3~"
+
+step backspace
+result pass
+read +941.2ms "\x7f"
+
+step enter
+result pass
+read +1350.1ms "\r"
+
+step letters
+result pass
+read +1090.2ms "a"
+read +250.0ms "b"
+read +207.5ms "c"
+
+step shift-letter
+result pass
+read +1483.4ms "A"
+
+step ctrl-b
+result pass
+read +4139.7ms "\x02"
+
+step ctrl-c
+result pass
+read +1497.7ms "\x03"
+
+step ctrl-shift-c
+result skip
+
+step ctrl-c-non-latin
+result pass
+read +18779.5ms "\x03"
+
+step scroll-down
+result recorded
+read +3370.6ms "\x1b[B"
+read +17.8ms "\x1b[B"
+read +14.7ms "\x1b[B"
+read +16.7ms "\x1b[B"
+read +16.6ms "\x1b[B"
+read +16.7ms "\x1b[B"
+read +16.8ms "\x1b[B"
+read +16.6ms "\x1b[B"
+read +16.8ms "\x1b[B"
+read +33.3ms "\x1b[B"
+read +350.1ms "\x1b[B"
+read +233.3ms "\x1b[B"
+read +16.3ms "\x1b[B"
+read +16.6ms "\x1b[B"
+read +16.8ms "\x1b[B"
+read +16.6ms "\x1b[B"
+read +17.1ms "\x1b[B"

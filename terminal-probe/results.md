@@ -138,8 +138,8 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    iTerm2 3.7.9 (Swedish and Ukrainian layouts), WezTerm
    20240203-110809-5046fc22 with `enable_kitty_keyboard = true`, kitty
    0.48.2, Ghostty 1.3.1 and Terminal.app 2.15, and on Linux in Ghostty
-   1.4.0, foot 1.25.0, kitty 0.45.0, Contour 0.8.0.9335 and Alacritty
-   0.16.1, see
+   1.4.0, foot 1.25.0, kitty 0.45.0, Contour 0.8.0.9335, Alacritty 0.16.1
+   and VS Code 1.148.0, see
    [recordings/](recordings/). All pass except:
    - WezTerm sends Delete as `'\b'` (Ctrl-H) instead of `\x1b[3~`, a known
      WezTerm bug, closed as not planned
@@ -148,8 +148,8 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    - Terminal.app sends Option-Up and Option-Down as plain Up and Down by
      default. Its Option-Left and Option-Right are `ESC b` and `ESC f`,
      which twin now reports as Alt-Left and Alt-Right.
-   - Ctrl-Shift-C is skipped in WezTerm, kitty, foot and Alacritty, which
-     copy on it.
+   - Ctrl-Shift-C is skipped in WezTerm, kitty, foot, Alacritty and VS Code,
+     which copy on it.
    - Contour sends no kitty base layout key, so with a non-Latin layout
      Ctrl-С can't be told from other keys
      ([contour#2435](https://github.com/contour-terminal/contour/issues/2435)).
@@ -162,9 +162,16 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
      ([winit#2678](https://github.com/rust-windowing/winit/issues/2678)).
      Twin doesn't enable the kitty protocol there either
      (`ALACRITTY_WINDOW_ID`), and legacy mode sends `^C` for Ctrl-С.
+   - VS Code also sends no kitty base layout key, since xterm.js doesn't
+     ([xterm.js#5882](https://github.com/xtermjs/xterm.js/issues/5882)).
+     Twin doesn't enable the kitty protocol there either
+     (`TERM_PROGRAM=vscode`), and legacy mode sends `^C` for Ctrl-С. VS
+     Code's default keybindings send Alt-arrows as Ctrl-arrows on purpose
+     ([vscode#190629](https://github.com/microsoft/vscode/issues/190629)),
+     so both Alt-arrow steps are skipped.
 
    Left to do before merging:
-   - Record with twin-record on Linux in VS Code and Konsole.
+   - Record with twin-record on Linux in Konsole.
      Those were tested by hand with flags 3 only, see below. Use a non-Latin
      layout for the `ctrl-c-non-latin` step where possible.
    - Recordings made before the `alt-left-right` step existed (iTerm2,
