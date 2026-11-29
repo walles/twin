@@ -174,8 +174,10 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    Left to do before merging:
    - Recordings made before the `alt-left-right` step existed (iTerm2,
      WezTerm, kitty) lack it. Record them again at some point.
-   - By hand, since twin-record can't: Ctrl-Z and `fg`, the shell after
-     exit, and moor (see README.md).
+   - By hand on macOS, since twin-record can't: Ctrl-Z and `fg`, the shell
+     after exit, and moor (see README.md). Done on Linux: twin-events in
+     Ghostty 1.4.0 (kitty protocol) and Konsole 25.12.3 (legacy), and moor
+     in Ghostty, with and without `printf '\e[?1h\e='` first.
 
    Earlier manual testing, with flags 3: with twin-events on Linux in
    Ghostty, foot, kitty, Contour, Alacritty and VS Code: Escape, arrows
