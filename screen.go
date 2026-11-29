@@ -361,15 +361,10 @@ func NewScreen(options Options) (Screen, error) {
 	screen.kittyKeyboard = screen.terminalKittyKeyboard
 	screen.terminalPropertiesLock.Unlock()
 
-	if screen.kittyKeyboard && os.Getenv("TERM_PROGRAM") == "contour" {
-		// Contour 0.8.0.9335 sends no base layout key, so with a non-Latin
-		// layout we can't tell that Ctrl-С is Ctrl-C. Without the kitty
-		// protocol, Contour sends ^C for it.
-		//
-		// Ref: https://github.com/contour-terminal/contour/issues/2435
-		log.Info("Contour detected, not enabling the kitty keyboard protocol, see https://github.com/contour-terminal/contour/issues/2435")
+	if screen.kittyKeyboard && terminalLacksKittyBaseLayoutKey() {
 		screen.kittyKeyboard = false
 	}
+
 	screen.mouseTracking = shouldEnableMouseTracking(options.MouseMode, alternateScroll, terminalHasArrowKeysEmulation)
 
 	if screen.kittyKeyboard {
@@ -646,6 +641,29 @@ func (screen *terminalScreen) onWindowResized() {
 		// the window is resized too quickly?
 		log.Info("Unable to deliver EventResize, event queue full")
 	}
+}
+
+// Without the kitty base layout key, a non-Latin layout makes Ctrl-С (on the C
+// key) arrive as Ctrl plus a non-Latin letter, so we can't tell it's Ctrl-C.
+// These terminals send ^C for it in legacy mode, so we stay there.
+func terminalLacksKittyBaseLayoutKey() bool {
+	// Contour 0.8.0.9335, reported as:
+	// https://github.com/contour-terminal/contour/issues/2435
+	if os.Getenv("TERM_PROGRAM") == "contour" {
+		log.Info("Contour detected, not enabling the kitty keyboard protocol, see https://github.com/contour-terminal/contour/issues/2435")
+		return true
+	}
+
+	// Alacritty 0.16.1, which leaves the base layout key out because winit
+	// doesn't provide it:
+	// https://github.com/alacritty/alacritty/blob/791efff6/alacritty/src/input/keyboard.rs#L406
+	// https://github.com/rust-windowing/winit/issues/2678
+	if os.Getenv("ALACRITTY_WINDOW_ID") != "" {
+		log.Info("Alacritty detected, not enabling the kitty keyboard protocol since it sends no base layout key")
+		return true
+	}
+
+	return false
 }
 
 // Some terminals convert mouse events to key events making scrolling better
