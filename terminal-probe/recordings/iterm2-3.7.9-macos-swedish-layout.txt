@@ -1,118 +1,220 @@
 # Recorded by twin-record, see terminal-probe/README.md
 terminal iTerm2 3.7.9, macOS, Swedish layout
-recorded 2026-11-28T21:58:07+01:00
+recorded 2026-11-29T17:36:08+01:00
 
 step setup
 result recorded
 read +0.0ms "\x1b]11;rgb:0000/0000/0000\x1b\\\x1b[?1007;2$y"
-read +33.6ms "\x1b[?0u"
-read +1.1ms "\x1b[2;1R"
+read +8.2ms "\x1b[?0u"
+read +15.1ms "\x1b[28;1R"
 
 step escape
 result pass
-read +1808.4ms "\x1b[27u"
-read +78.7ms "\x1b[27;1:3u"
+read +1674.4ms "\x1b[27u"
+read +97.3ms "\x1b[27;1:3u"
 
 step down-twice
 result pass
-read +1985.1ms "\x1b[B"
-read +96.8ms "\x1b[1;1:3B"
-read +188.5ms "\x1b[B"
-read +101.0ms "\x1b[1;1:3B"
+read +953.7ms "\x1b[B"
+read +105.7ms "\x1b[1;1:3B"
+read +298.2ms "\x1b[B"
+read +105.6ms "\x1b[1;1:3B"
 
 step down-hold
 result pass
-read +1734.7ms "\x1b[B"
-read +252.0ms "\x1b[1;1:2B"
-read +33.0ms "\x1b[1;1:2B"
-read +35.2ms "\x1b[1;1:2B"
-read +39.0ms "\x1b[1;1:2B"
-read +33.0ms "\x1b[1;1:2B"
-read +31.7ms "\x1b[1;1:2B"
-read +33.5ms "\x1b[1;1:2B"
-read +36.2ms "\x1b[1;1:2B"
-read +32.6ms "\x1b[1;1:2B"
-read +12.2ms "\x1b[1;1:3B"
+read +2672.3ms "\x1b[B"
+read +246.2ms "\x1b[1;1:2B"
+read +27.6ms "\x1b[1;1:2B"
+read +50.5ms "\x1b[1;1:2B"
+read +34.2ms "\x1b[1;1:2B"
+read +33.4ms "\x1b[1;1:2B"
+read +32.9ms "\x1b[1;1:2B"
+read +34.4ms "\x1b[1;1:2B"
+read +33.7ms "\x1b[1;1:2B"
+read +33.9ms "\x1b[1;1:2B"
+read +14.3ms "\x1b[1;1:3B"
 
 step up-left-right
 result pass
-read +1706.1ms "\x1b[A"
-read +91.1ms "\x1b[1;1:3A"
-read +208.8ms "\x1b[D"
-read +116.2ms "\x1b[1;1:3D"
-read +289.0ms "\x1b[C"
-read +109.1ms "\x1b[1;1:3C"
+read +1424.8ms "\x1b[A"
+read +97.2ms "\x1b[1;1:3A"
+read +34.9ms "\x1b[D"
+read +92.6ms "\x1b[1;1:3D"
+read +119.0ms "\x1b[C"
+read +108.1ms "\x1b[1;1:3C"
 
 step alt-arrows
 result pass
-read +2902.2ms "\x1b[1;3A"
-read +116.6ms "\x1b[1;3:3A"
-read +201.5ms "\x1b[1;3B"
-read +110.7ms "\x1b[1;3:3B"
+read +2674.9ms "\x1b[1;3A"
+read +89.2ms "\x1b[1;3:3A"
+read +401.0ms "\x1b[1;3B"
+read +107.0ms "\x1b[1;3:3B"
+
+step alt-left-right
+result pass
+read +1243.0ms "\x1b[1;3D"
+read +97.4ms "\x1b[1;3:3D"
+read +112.9ms "\x1b[1;3C"
+read +92.6ms "\x1b[1;3:3C"
 
 step page-up-down
 result pass
-read +2180.4ms "\x1b[5~"
-read +93.5ms "\x1b[5;1:3~"
-read +362.2ms "\x1b[6~"
-read +96.6ms "\x1b[6;1:3~"
+read +1798.1ms "\x1b[5~"
+read +101.3ms "\x1b[5;1:3~"
+read +182.7ms "\x1b[6~"
+read +108.2ms "\x1b[6;1:3~"
 
 step home-end
 result pass
-read +1740.4ms "\x1b[H"
-read +88.8ms "\x1b[1;1:3H"
-read +198.3ms "\x1b[F"
-read +93.0ms "\x1b[1;1:3F"
+read +948.9ms "\x1b[H"
+read +94.5ms "\x1b[1;1:3H"
+read +119.3ms "\x1b[F"
+read +94.2ms "\x1b[1;1:3F"
 
 step delete
 result pass
-read +2698.7ms "\x1b[3~"
-read +85.9ms "\x1b[3;1:3~"
+read +1920.7ms "\x1b[3~"
+read +94.5ms "\x1b[3;1:3~"
 
 step backspace
 result pass
-read +1412.9ms "\x7f"
+read +1069.9ms "\x7f"
 
 step enter
 result pass
-read +1578.3ms "\r"
+read +1539.6ms "\r"
 
 step letters
 result pass
-read +1747.1ms "a"
-read +139.6ms "\x1b[97;1:3u"
-read +47.0ms "b"
-read +94.2ms "\x1b[98;1:3u"
-read +45.7ms "c"
-read +110.2ms "\x1b[99;1:3u"
+read +1374.8ms "a"
+read +117.3ms "\x1b[97;1:3u"
+read +98.2ms "b"
+read +113.5ms "\x1b[98;1:3u"
+read +67.7ms "c"
+read +128.1ms "\x1b[99;1:3u"
 
 step shift-letter
 result pass
-read +2037.3ms "A"
-read +82.7ms "\x1b[97:65;2:3u"
+read +1885.1ms "A"
+read +76.6ms "\x1b[97:65;2:3u"
 
 step ctrl-b
 result pass
-read +2689.8ms "\x1b[98;5u"
-read +70.6ms "\x1b[98;5:3u"
+read +2636.8ms "\x1b[98;5u"
+read +104.5ms "\x1b[98;5:3u"
 
 step ctrl-c
 result pass
-read +1627.5ms "\x1b[99;5u"
-read +72.0ms "\x1b[99;5:3u"
+read +850.3ms "\x1b[99;5u"
+read +107.8ms "\x1b[99;5:3u"
 
 step ctrl-shift-c
 result pass
-read +2378.6ms "\x1b[99:67;6u"
-read +61.3ms "\x1b[99:67;6:3u"
+read +1225.2ms "\x1b[99:67;6u"
+read +91.7ms "\x1b[99:67;6:3u"
 
 step ctrl-c-non-latin
-result skip
+result pass
+read +7786.1ms "\x1b[1089::99;5u"
+read +76.8ms "\x1b[1089::99;5:3u"
 
 step scroll-down
 result recorded
-read +18154.4ms "\x1b[B"
-read +29.2ms "\x1b[B"
-read +16.4ms "\x1b[B"
+read +2532.7ms "\x1b[B"
 read +17.0ms "\x1b[B"
+read +16.7ms "\x1b[B"
+read +22.7ms "\x1b[B"
+read +16.5ms "\x1b[B"
+read +16.4ms "\x1b[B"
 read +16.6ms "\x1b[B"
+read +365.0ms "\x1b[B"
+read +17.0ms "\x1b[B"
+read +16.8ms "\x1b[B"
+read +16.6ms "\x1b[B"
+read +16.6ms "\x1b[B"
+read +16.7ms "\x1b[B"
+read +16.9ms "\x1b[B"
+read +0.6ms "\x1b[B"
+read +19.3ms "\x1b[B"
+read +0.1ms "\x1b[B"
+read +15.2ms "\x1b[B"
+read +0.2ms "\x1b[B"
+read +15.8ms "\x1b[B"
+read +0.2ms "\x1b[B"
+read +17.0ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +15.7ms "\x1b[B"
+read +0.1ms "\x1b[B"
+read +15.4ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +18.9ms "\x1b[B"
+read +0.2ms "\x1b[B"
+read +14.1ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +16.3ms "\x1b[B"
+read +0.1ms "\x1b[B"
+read +16.8ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +16.2ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +16.4ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +16.5ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +21.8ms "\x1b[B"
+read +0.2ms "\x1b[B"
+read +13.2ms "\x1b[B"
+read +0.2ms "\x1b[B"
+read +14.2ms "\x1b[B"
+read +0.1ms "\x1b[B"
+read +16.6ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +16.3ms "\x1b[B"
+read +0.4ms "\x1b[B"
+read +16.3ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +16.5ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +14.2ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +25.8ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +16.1ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +16.9ms "\x1b[B"
+read +0.4ms "\x1b[B"
+read +16.1ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +22.3ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +4.0ms "\x1b[B"
+read +0.2ms "\x1b[B"
+read +17.1ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +16.1ms "\x1b[B\x1b[B"
+read +16.6ms "\x1b[B"
+read +0.4ms "\x1b[B"
+read +16.3ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +21.1ms "\x1b[B\x1b[B"
+read +12.3ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +15.4ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +16.6ms "\x1b[B"
+read +0.1ms "\x1b[B"
+read +17.0ms "\x1b[B"
+read +0.4ms "\x1b[B"
+read +15.7ms "\x1b[B\x1b[B"
+read +11.3ms "\x1b[B"
+read +0.2ms "\x1b[B"
+read +29.1ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +16.3ms "\x1b[B"
+read +0.1ms "\x1b[B"
+read +66.0ms "\x1b[B"
+read +0.3ms "\x1b[B"
+read +89.5ms "\x1b[B"
+read +0.4ms "\x1b[B"
+read +216.1ms "\x1b[B"
+read +0.4ms "\x1b[B"
