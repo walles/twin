@@ -51,6 +51,13 @@ func TestConsumeEncodedEventKittyKeys(t *testing.T) {
 	assertEncode(t, "\x1b[1089:1057:99;6u", EventRune{Rune: '\x03'}, "") // Ctrl-Shift-С
 	assertEncode(t, "\x1b[1089::99;5:2u", EventRune{Rune: '\x03'}, "")   // Ctrl-С repeat
 
+	// Latin layouts other than QWERTY. The base layout key is the physical key
+	// on a US QWERTY keyboard, but legacy mode sends the control character for
+	// the letter on the key.
+	assertEncode(t, "\x1b[99::105;5u", EventRune{Rune: '\x03'}, "")   // Dvorak Ctrl-C, on the I key
+	assertEncode(t, "\x1b[99:67:105;6u", EventRune{Rune: '\x03'}, "") // Dvorak Ctrl-Shift-C
+	assertEncode(t, "\x1b[119::122;5u", EventRune{Rune: '\x17'}, "")  // AZERTY Ctrl-W, on the Z key
+
 	// Lock keys aren't reported in legacy mode
 	assertEncode(t, "\x1b[99;69u", EventRune{Rune: '\x03'}, "")  // Ctrl-C with Caps Lock
 	assertEncode(t, "\x1b[99;133u", EventRune{Rune: '\x03'}, "") // Ctrl-C with Num Lock
