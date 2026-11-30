@@ -289,3 +289,31 @@ func TestProcessInputReleaseAfterPlainArrowStopsScrolling(t *testing.T) {
 	screen.processInput("\x1b[B")
 	assertEvents(t, screen, EventKeyCode{KeyCode: KeyDown}, EventKeyCode{KeyCode: KeyDown})
 }
+
+// Scrolling while holding an arrow key doesn't make the key's release look
+// like the release of a plain arrow, whichever way the scrolling goes
+func TestProcessInputReleaseOfHeldArrowKeepsScrolling(t *testing.T) {
+	for held, key := range map[string]KeyCode{"A": KeyUp, "B": KeyDown} {
+		t.Run("hold "+held, func(t *testing.T) {
+			testReleaseOfHeldArrowKeepsScrolling(t, held, key)
+		})
+	}
+}
+
+func testReleaseOfHeldArrowKeepsScrolling(t *testing.T, held string, key KeyCode) {
+	screen := newInputTestScreen()
+
+	// Ghostty: press, repeat, scroll down, release
+	screen.processInput("\x1b[1;1:1" + held)
+	screen.processInput("\x1b[1;1:2" + held)
+	screen.processInput("\x1b[B")
+	screen.processInput("\x1b[1;1:3" + held)
+	assertEvents(t, screen,
+		EventKeyCode{KeyCode: key},
+		EventKeyCode{KeyCode: key},
+		EventMouse{Buttons: MouseWheelDown},
+	)
+
+	screen.processInput("\x1b[B")
+	assertEvents(t, screen, EventMouse{Buttons: MouseWheelDown})
+}
