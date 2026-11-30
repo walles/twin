@@ -205,6 +205,13 @@ func TestAlternateScreenWithoutKittyKeyboard(t *testing.T) {
 	assert.Assert(t, !strings.Contains(output(), "\x1b[<u"), humanizeLowASCII(output()))
 }
 
+// Like newInputTestScreen(), with the kitty keyboard protocol on
+func newKittyInputTestScreen() *terminalScreen {
+	screen := newInputTestScreen()
+	screen.kittyKeyboard = true
+	return screen
+}
+
 // Ghostty and WezTerm send arrow key presses in the kitty form, and scrolling
 // with Alternate Scroll Mode (1007) as plain arrows. Once a kitty form press
 // has shown that, plain arrows are reported as mouse wheel events.
@@ -215,7 +222,7 @@ func TestProcessInputPlainArrowsAfterKittyArrowPressAreScrolling(t *testing.T) {
 		"\x1b[1;1:1B", // Ghostty
 		"\x1b[1;1B",   // WezTerm
 	} {
-		screen := newInputTestScreen()
+		screen := newKittyInputTestScreen()
 
 		// Before any kitty form press, plain arrows are arrow keys
 		screen.processInput("\x1b[B")
@@ -243,7 +250,7 @@ func TestProcessInputPlainArrowsAfterKittyArrowPressAreScrolling(t *testing.T) {
 // iTerm2 and kitty send arrow key presses as plain arrows, followed by kitty
 // form repeats and releases. None of those make plain arrows scrolling.
 func TestProcessInputPlainArrowPressesStayArrowKeys(t *testing.T) {
-	screen := newInputTestScreen()
+	screen := newKittyInputTestScreen()
 
 	screen.processInput("\x1b[B")
 	screen.processInput("\x1b[1;1:2B")
@@ -257,7 +264,7 @@ func TestProcessInputPlainArrowPressesStayArrowKeys(t *testing.T) {
 // An arrow with modifiers looks the same in legacy mode, so it says nothing
 // about how the terminal sends plain presses
 func TestProcessInputModifiedArrowsDontMakePlainArrowsScrolling(t *testing.T) {
-	screen := newInputTestScreen()
+	screen := newKittyInputTestScreen()
 
 	screen.processInput("\x1b[1;3B") // Alt-Down
 	assertEvents(t, screen, EventKeyCode{KeyCode: KeyAltDown})
@@ -270,7 +277,7 @@ func TestProcessInputModifiedArrowsDontMakePlainArrowsScrolling(t *testing.T) {
 // gets one anyway, it was a key press, and plain arrows are arrow keys from
 // then on, even after more kitty form presses.
 func TestProcessInputReleaseAfterPlainArrowStopsScrolling(t *testing.T) {
-	screen := newInputTestScreen()
+	screen := newKittyInputTestScreen()
 
 	screen.processInput("\x1b[1;1:1B")
 	screen.processInput("\x1b[1;1:3B")
@@ -301,7 +308,7 @@ func TestProcessInputReleaseOfHeldArrowKeepsScrolling(t *testing.T) {
 }
 
 func testReleaseOfHeldArrowKeepsScrolling(t *testing.T, held string, key KeyCode) {
-	screen := newInputTestScreen()
+	screen := newKittyInputTestScreen()
 
 	// Ghostty: press, repeat, scroll down, release
 	screen.processInput("\x1b[1;1:1" + held)
@@ -316,4 +323,14 @@ func testReleaseOfHeldArrowKeepsScrolling(t *testing.T, held string, key KeyCode
 
 	screen.processInput("\x1b[B")
 	assertEvents(t, screen, EventMouse{Buttons: MouseWheelDown})
+}
+
+// Without the kitty keyboard protocol, an arrow with a modifier parameter
+// can't come from it, so it says nothing about what plain arrows mean
+func TestProcessInputPlainArrowsWithoutKittyKeyboardAreKeys(t *testing.T) {
+	screen := newInputTestScreen()
+
+	screen.processInput("\x1b[1;1B")
+	screen.processInput("\x1b[B")
+	assertEvents(t, screen, EventKeyCode{KeyCode: KeyDown}, EventKeyCode{KeyCode: KeyDown})
 }
