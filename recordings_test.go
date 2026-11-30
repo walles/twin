@@ -3,6 +3,7 @@ package twin_test
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -78,6 +79,10 @@ func replayRecording(t *testing.T, path string) {
 // Recordings whose scrolling twin reports as mouse wheel events. Scrolling in
 // the others arrives as arrow keys.
 //
+// These are file name prefixes, so they cover recordings rather than
+// terminals. A new recording of one of these terminals, made with settings
+// that make it scroll differently, needs its own entry here.
+//
 // Ref: terminal-probe/results.md
 var wheelScrollingRecordings = []string{
 	"alacritty-",    // SS3 arrows
@@ -86,6 +91,9 @@ var wheelScrollingRecordings = []string{
 	"wezterm-",      // Plain arrows, after kitty form arrow presses
 }
 
+// Scrolling down must give either only mouse wheel events or only arrow keys,
+// depending on the recording, and at least one of them must go down. Some
+// recordings have a bit of sideways scrolling too.
 func assertScrolling(t *testing.T, path string, events []string) {
 	t.Helper()
 	if len(events) == 0 {
@@ -100,11 +108,19 @@ func assertScrolling(t *testing.T, path string, events []string) {
 		}
 	}
 
+	down := "EventKeyCode KeyDown"
+	if wantWheel {
+		down = "EventMouse WheelDown"
+	}
+	assert.Check(t, slices.Contains(events, down), "scroll-down: expected %s, got %v", down, events)
+
 	for _, event := range events {
 		isWheel := strings.HasPrefix(event, "EventMouse")
-		assert.Check(t, isWheel == wantWheel, "scroll-down: expected wheel events=%v, got %v", wantWheel, events)
-		if isWheel != wantWheel {
-			return
+		if isWheel == wantWheel {
+			continue
 		}
+
+		assert.Check(t, false, "scroll-down: expected wheel events=%v, got %v", wantWheel, events)
+		return
 	}
 }
