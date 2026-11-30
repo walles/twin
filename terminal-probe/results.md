@@ -227,7 +227,8 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    Tested by hand on macOS with twin-events and moor (the search box test in
    README.md): in Ghostty 1.4.0 and WezTerm 20240203-110809-5046fc22 with
    `enable_kitty_keyboard = true`, scrolling arrives as mouse wheel events
-   after the first arrow key press, and arrow keys still work. In iTerm2
+   after the first arrow key press, sideways too in WezTerm, and arrow keys
+   still work. In iTerm2
    3.7.9, scrolling still arrives as arrow keys.
 
    The kitty keyboard protocol spec says nothing about how 1007 scrolling is
