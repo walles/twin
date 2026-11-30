@@ -224,6 +224,14 @@ type terminalScreen struct {
 	// Whether to enable the kitty keyboard protocol on the alternate screen.
 	// Decided once, in NewScreen().
 	kittyKeyboard bool
+
+	// What plain arrows mean, see consumeArrowScrolling(). Only used by
+	// processInput().
+	plainArrows plainArrowsMeaning
+
+	// Whether the latest arrow was a plain one reported as scrolling. Only used
+	// by processInput().
+	lastPlainArrowScrolled bool
 }
 
 // Example event: "\x1b[<65;127;41M"
@@ -816,9 +824,12 @@ func (screen *terminalScreen) processInput(input string) (incomplete string) {
 	}
 
 	for len(input) > 0 {
-		var event *Event
-		var isIncomplete bool
-		event, input, isIncomplete = consumeEncodedEvent(input)
+		event, remainder, found := screen.consumeArrowScrolling(input)
+		isIncomplete := false
+		if !found {
+			event, remainder, isIncomplete = consumeEncodedEvent(input)
+		}
+		input = remainder
 		if isIncomplete {
 			// Should be completed by the next input
 			return input
