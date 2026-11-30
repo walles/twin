@@ -224,6 +224,12 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    arrow reported as scrolling gets a release event, it was a key press
    after all, and plain arrows are arrow keys for the rest of the session.
 
+   Tested by hand on macOS with twin-events and moor (the search box test in
+   README.md): in Ghostty 1.4.0 and WezTerm 20240203-110809-5046fc22 with
+   `enable_kitty_keyboard = true`, scrolling arrives as mouse wheel events
+   after the first arrow key press, and arrow keys still work. In iTerm2
+   3.7.9, scrolling still arrives as arrow keys.
+
    The kitty keyboard protocol spec says nothing about how 1007 scrolling is
    encoded, and treats `\x1b[B` and `\x1b[1;1:1B` as the same press. So this
    relies on how Ghostty and WezTerm happen to work, not on the spec. If they
