@@ -234,6 +234,12 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    encoded, and treats `\x1b[B` and `\x1b[1;1:1B` as the same press. So this
    relies on how Ghostty and WezTerm happen to work, not on the spec. If they
    change, the release check above falls back to today's behavior.
+
+   With Caps Lock or Num Lock on, the kitty protocol may add them to the
+   modifier parameter, like `\x1b[1;129:1B`, and detection then never
+   switches on. Scrolling then works like before. Not seen in practice, so
+   not handled. Handling it would make iTerm2 and kitty spell out their
+   presses while a lock key is on, which needs testing first.
 4. Release based detection for iTerm2, kitty and foot, where a real key
    press gets its release event in a later read, and scrolling gets either
    no release or one in the same read. VS Code works like iTerm2, but twin
