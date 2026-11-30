@@ -174,7 +174,7 @@ func TestProcessInputLegacyAltPageUpIsNotEscape(t *testing.T) {
 // Ref: https://sw.kovidgoyal.net/kitty/keyboard-protocol/#progressive-enhancement
 func TestAlternateScreenPushesAndPopsKittyKeyboardFlags(t *testing.T) {
 	screen, _, output := newPipeTestScreen(t)
-	screen.kittyKeyboard = true
+	screen.kittyKeyboard.Store(true)
 
 	screen.renderLock.Lock()
 	screen.enterAlternateScreenSessionLocked()
@@ -208,7 +208,7 @@ func TestAlternateScreenWithoutKittyKeyboard(t *testing.T) {
 // Like newInputTestScreen(), with the kitty keyboard protocol on
 func newKittyInputTestScreen() *terminalScreen {
 	screen := newInputTestScreen()
-	screen.kittyKeyboard = true
+	screen.kittyKeyboard.Store(true)
 	return screen
 }
 

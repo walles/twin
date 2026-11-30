@@ -19,7 +19,7 @@ func (replayer *InputReplayer) Feed(input string) []Event {
 
 	// Like NewScreen(), but without its exclusions of some terminals, which
 	// send no kitty form arrows anyway
-	replayer.screen.kittyKeyboard = replayer.screen.terminalKittyKeyboard
+	replayer.screen.kittyKeyboard.Store(replayer.screen.terminalKittyKeyboard)
 
 	var events []Event
 	for len(replayer.screen.events) > 0 {
