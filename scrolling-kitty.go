@@ -22,7 +22,9 @@
 // The protocol doesn't say how scrolling should be sent, so this relies on how
 // Ghostty and WezTerm happen to work. If a plain arrow reported as scrolling
 // gets a key release event, it was a real key press after all, and plain
-// arrows are arrow keys for the rest of the session.
+// arrows are arrow keys for the rest of the session. A release of an arrow
+// that was pressed in the protocol's form, like when scrolling while holding
+// an arrow key, doesn't count.
 //
 // Ref: https://sw.kovidgoyal.net/kitty/keyboard-protocol/
 // Ref: terminal-probe/results.md
@@ -68,9 +70,12 @@ var csiArrowToMouseWheel = map[string]MouseButtonMask{
 // WezTerm. Legacy mode never sends this.
 //
 // Ref: https://sw.kovidgoyal.net/kitty/keyboard-protocol/#event-types
-var kittyUnmodifiedArrowRegex = regexp.MustCompile(`^\x1b\[1;1(?::(?P<eventType>[0-9]+))?[ABCD]`)
+var kittyUnmodifiedArrowRegex = regexp.MustCompile(`^\x1b\[1;1(?::(?P<eventType>[0-9]+))?(?P<final>[ABCD])`)
 
-var kittyUnmodifiedArrowEventTypeGroup = kittyUnmodifiedArrowRegex.SubexpIndex("eventType")
+var (
+	kittyUnmodifiedArrowEventTypeGroup = kittyUnmodifiedArrowRegex.SubexpIndex("eventType")
+	kittyUnmodifiedArrowFinalGroup     = kittyUnmodifiedArrowRegex.SubexpIndex("final")
+)
 
 // Tells mouse wheel scrolling from arrow keys in terminals where the encoding
 // differs. Must be called with every bit of input, in order, before it's
@@ -81,7 +86,7 @@ var kittyUnmodifiedArrowEventTypeGroup = kittyUnmodifiedArrowRegex.SubexpIndex("
 // should be parsed as usual.
 func (screen *terminalScreen) consumeArrowScrolling(input string) (event *Event, remainder string, found bool) {
 	if match := kittyUnmodifiedArrowRegex.FindStringSubmatch(input); match != nil {
-		screen.learnFromKittyArrow(match[kittyUnmodifiedArrowEventTypeGroup], match[0])
+		screen.learnFromKittyArrow(match[kittyUnmodifiedArrowEventTypeGroup], match[kittyUnmodifiedArrowFinalGroup][0], match[0])
 		return nil, input, false
 	}
 
@@ -90,9 +95,7 @@ func (screen *terminalScreen) consumeArrowScrolling(input string) (event *Event,
 			continue
 		}
 
-		isScrolling := screen.plainArrows == plainArrowsAreScrolling
-		screen.lastPlainArrowScrolled = isScrolling
-		if !isScrolling {
+		if screen.plainArrows != plainArrowsAreScrolling {
 			return nil, input, false
 		}
 
@@ -105,29 +108,37 @@ func (screen *terminalScreen) consumeArrowScrolling(input string) (event *Event,
 
 // Update screen.plainArrows from an unmodified kitty form arrow.
 //
-// eventType is "" for a press without an event type. sequence is the whole
-// arrow, for logging.
-func (screen *terminalScreen) learnFromKittyArrow(eventType string, sequence string) {
+// eventType is "" for a press without an event type. final is the arrow's
+// final byte, 'A' to 'D'. sequence is the whole arrow, for logging.
+func (screen *terminalScreen) learnFromKittyArrow(eventType string, final byte, sequence string) {
 	if screen.plainArrows == plainArrowsAreKeysForGood {
 		return
 	}
 
+	held := &screen.heldArrows[final-'A']
 	switch eventType {
 	case "", "1":
 		// A press in the kitty form, so plain arrows aren't presses
-		screen.lastPlainArrowScrolled = false
+		*held = true
 		if screen.plainArrows == plainArrowsAreKeys {
 			log.Debug("Got a kitty form arrow key press, reporting plain arrows as mouse wheel scrolling from now on")
 			screen.plainArrows = plainArrowsAreScrolling
 		}
 
 	case "3":
-		if !screen.lastPlainArrowScrolled {
+		wasHeld := *held
+		*held = false
+		if wasHeld {
+			// The release of a kitty form press
 			return
 		}
 
-		// Scrolling gets no release events, so the plain arrow we reported as
-		// scrolling was a key press after all
+		if screen.plainArrows != plainArrowsAreScrolling {
+			return
+		}
+
+		// The press of this release wasn't in the kitty form, so it was a
+		// plain arrow, which we reported as scrolling
 		log.Info(fmt.Sprint("Got a release after a plain arrow reported as scrolling, reporting plain arrows as arrow keys from now on: ", humanizeLowASCII(sequence)))
 		screen.plainArrows = plainArrowsAreKeysForGood
 	}

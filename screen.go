@@ -229,9 +229,9 @@ type terminalScreen struct {
 	// processInput().
 	plainArrows plainArrowsMeaning
 
-	// Whether the latest arrow was a plain one reported as scrolling. Only used
-	// by processInput().
-	lastPlainArrowScrolled bool
+	// Whether each arrow, Up, Down, Right and Left, is held down after a kitty
+	// form press. Only used by processInput().
+	heldArrows [4]bool
 }
 
 // Example event: "\x1b[<65;127;41M"
