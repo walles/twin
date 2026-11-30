@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode/utf8"
 
@@ -222,8 +223,17 @@ type terminalScreen struct {
 	mouseTracking bool
 
 	// Whether to enable the kitty keyboard protocol on the alternate screen.
-	// Decided once, in NewScreen().
-	kittyKeyboard bool
+	// Decided once, in NewScreen(). Atomic since the input goroutine is
+	// already running then.
+	kittyKeyboard atomic.Bool
+
+	// What plain arrows mean, see consumeArrowScrolling(). Only used by
+	// processInput().
+	plainArrows plainArrowsMeaning
+
+	// Whether each arrow, Up, Down, Right and Left, is held down after a kitty
+	// form press. Only used by processInput().
+	heldArrows [4]bool
 }
 
 // Example event: "\x1b[<65;127;41M"
@@ -358,16 +368,17 @@ func NewScreen(options Options) (Screen, error) {
 
 	screen.terminalPropertiesLock.Lock()
 	alternateScroll := screen.terminalAlternateScroll
-	screen.kittyKeyboard = screen.terminalKittyKeyboard
+	kittyKeyboard := screen.terminalKittyKeyboard
 	screen.terminalPropertiesLock.Unlock()
 
-	if screen.kittyKeyboard && terminalLacksKittyBaseLayoutKey() {
-		screen.kittyKeyboard = false
+	if kittyKeyboard && terminalLacksKittyBaseLayoutKey() {
+		kittyKeyboard = false
 	}
+	screen.kittyKeyboard.Store(kittyKeyboard)
 
 	screen.mouseTracking = shouldEnableMouseTracking(options.MouseMode, alternateScroll, terminalHasArrowKeysEmulation)
 
-	if screen.kittyKeyboard {
+	if kittyKeyboard {
 		log.Info(fmt.Sprint("Terminal supports the kitty keyboard protocol, enabling flags ", kittyKeyboardFlags, " on the alternate screen"))
 	}
 
@@ -526,7 +537,7 @@ func (screen *terminalScreen) setAlternateScreenModeLocked(enable bool) {
 		// Ref: https://github.com/walles/moor/issues/53#issuecomment-3392572761
 		screen.writeLocked("\x1b[?1007h")
 
-		if screen.kittyKeyboard {
+		if screen.kittyKeyboard.Load() {
 			// Push our flags onto the alternate screen's own stack of kitty
 			// keyboard protocol flags. The main screen keeps whatever flags it
 			// had.
@@ -535,7 +546,7 @@ func (screen *terminalScreen) setAlternateScreenModeLocked(enable bool) {
 			screen.writeLocked(fmt.Sprint("\x1b[>", kittyKeyboardFlags, "u"))
 		}
 	} else {
-		if screen.kittyKeyboard {
+		if screen.kittyKeyboard.Load() {
 			// Pop our flags while still on the alternate screen, where we
 			// pushed them
 			screen.writeLocked("\x1b[<u")
@@ -816,9 +827,12 @@ func (screen *terminalScreen) processInput(input string) (incomplete string) {
 	}
 
 	for len(input) > 0 {
-		var event *Event
-		var isIncomplete bool
-		event, input, isIncomplete = consumeEncodedEvent(input)
+		event, remainder, found := screen.consumeArrowScrolling(input)
+		isIncomplete := false
+		if !found {
+			event, remainder, isIncomplete = consumeEncodedEvent(input)
+		}
+		input = remainder
 		if isIncomplete {
 			// Should be completed by the next input
 			return input

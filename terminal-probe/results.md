@@ -205,10 +205,44 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    Contour 0.8 in legacy mode, which twin now uses there, sends scrolling as
    plain arrows, see "Other Observations". Konsole, without kitty
    protocol support, works as before. Tested in moor in Ghostty.
-3. Rule 2 for terminals where the encoding tells keys from scrolling (Ghostty,
-   WezTerm, foot, kitty): report scrolling as mouse wheel events. Needs no
-   moor changes.
-4. Release based detection for iTerm2, where only a real key press gets a
-   release event. VS Code works the same way, but twin doesn't enable the
-   kitty protocol there until xterm.js sends base layout keys. Needs a new
-   twin event and moor changes. Decide after steps 1-3 have shipped.
+3. Rule 2 for terminals where the encoding tells keys from scrolling:
+   report scrolling as mouse wheel events. Needs no moor changes.
+
+   The table above was probed with flags 2 or 3. The `scroll-down` steps in
+   the twin-record recordings show how it looks with flags 7:
+   - Ghostty and WezTerm send presses with a modifier parameter
+     (`\x1b[1;1:1B`, `\x1b[1;1B`), and scrolling as plain `\x1b[B`.
+   - foot now sends presses as `\x1b[1;1:1B` too, but scrolling as the same
+     press with its release in one read. kitty sends both presses and
+     scrolling as plain `\x1b[B`, scrolling with its release in the same
+     read. So in both, only timing tells them apart, and they go with
+     iTerm2 in step 4 instead.
+
+   Status, on branch `johan/kitty-scrolling`: once an unmodified arrow press
+   arrives with a modifier parameter, plain arrows are reported as mouse
+   wheel events. Before that, they are arrow keys, like before. If a plain
+   arrow reported as scrolling gets a release event, it was a key press
+   after all, and plain arrows are arrow keys for the rest of the session.
+
+   Tested by hand on macOS with twin-events and moor (the search box test in
+   README.md): in Ghostty 1.4.0 and WezTerm 20240203-110809-5046fc22 with
+   `enable_kitty_keyboard = true`, scrolling arrives as mouse wheel events
+   after the first arrow key press, sideways too in WezTerm, and arrow keys
+   still work. In iTerm2 3.7.9, scrolling still arrives as arrow keys.
+
+   The kitty keyboard protocol spec says nothing about how 1007 scrolling is
+   encoded, and treats `\x1b[B` and `\x1b[1;1:1B` as the same press. So this
+   relies on how Ghostty and WezTerm happen to work, not on the spec. If they
+   change, the release check above falls back to today's behavior.
+
+   With Caps Lock or Num Lock on, the kitty protocol may add them to the
+   modifier parameter, like `\x1b[1;129:1B`, and detection then never
+   switches on. Scrolling then works like before. Not seen in practice, so
+   not handled. Handling it would make iTerm2 and kitty spell out their
+   presses while a lock key is on, which needs testing first.
+4. Release based detection for iTerm2, kitty and foot, where a real key
+   press gets its release event in a later read, and scrolling gets either
+   no release or one in the same read. VS Code works like iTerm2, but twin
+   doesn't enable the kitty protocol there until xterm.js sends base layout
+   keys. Needs a new twin event and moor changes. Decide after steps 1-3
+   have shipped.
