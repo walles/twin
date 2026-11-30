@@ -85,6 +85,12 @@ var (
 // wheel event and the rest of input. Otherwise returns found=false, and input
 // should be parsed as usual.
 func (screen *terminalScreen) consumeArrowScrolling(input string) (event *Event, remainder string, found bool) {
+	if !screen.kittyKeyboard {
+		// Kitty form arrows can only come from the kitty keyboard protocol.
+		// Without it, plain arrows are arrow keys or legacy scrolling.
+		return nil, input, false
+	}
+
 	if match := kittyUnmodifiedArrowRegex.FindStringSubmatch(input); match != nil {
 		screen.learnFromKittyArrow(match[kittyUnmodifiedArrowEventTypeGroup], match[kittyUnmodifiedArrowFinalGroup][0], match[0])
 		return nil, input, false
