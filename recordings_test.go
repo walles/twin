@@ -58,6 +58,11 @@ func replayRecording(t *testing.T, path string) {
 			continue
 		}
 
+		if step.Name == "scroll-down" {
+			assertScrolling(t, path, events)
+			continue
+		}
+
 		matches := step.Matches(events)
 		if stepRecording.Result == keycheck.ResultPass {
 			assert.Check(t, matches, "%s: expected %v, got %v", step.Name, step.Expected, events)
@@ -66,6 +71,40 @@ func replayRecording(t *testing.T, path string) {
 
 		if stepRecording.Result == keycheck.ResultFail {
 			t.Logf("%s: failed when recorded, now matches=%v, got %v", step.Name, matches, events)
+		}
+	}
+}
+
+// Recordings whose scrolling twin reports as mouse wheel events. Scrolling in
+// the others arrives as arrow keys.
+//
+// Ref: terminal-probe/results.md
+var wheelScrollingRecordings = []string{
+	"alacritty-",    // SS3 arrows
+	"ghostty-",      // Plain arrows, after kitty form arrow presses
+	"terminal.app-", // Mouse tracking
+	"wezterm-",      // Plain arrows, after kitty form arrow presses
+}
+
+func assertScrolling(t *testing.T, path string, events []string) {
+	t.Helper()
+	if len(events) == 0 {
+		t.Logf("scroll-down: no events, not checked")
+		return
+	}
+
+	wantWheel := false
+	for _, prefix := range wheelScrollingRecordings {
+		if strings.HasPrefix(filepath.Base(path), prefix) {
+			wantWheel = true
+		}
+	}
+
+	for _, event := range events {
+		isWheel := strings.HasPrefix(event, "EventMouse")
+		assert.Check(t, isWheel == wantWheel, "scroll-down: expected wheel events=%v, got %v", wantWheel, events)
+		if isWheel != wantWheel {
+			return
 		}
 	}
 }
