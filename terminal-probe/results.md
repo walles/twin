@@ -228,8 +228,7 @@ Each step can ship on its own, and they go from cheap and safe to invasive.
    README.md): in Ghostty 1.4.0 and WezTerm 20240203-110809-5046fc22 with
    `enable_kitty_keyboard = true`, scrolling arrives as mouse wheel events
    after the first arrow key press, sideways too in WezTerm, and arrow keys
-   still work. In iTerm2
-   3.7.9, scrolling still arrives as arrow keys.
+   still work. In iTerm2 3.7.9, scrolling still arrives as arrow keys.
 
    The kitty keyboard protocol spec says nothing about how 1007 scrolling is
    encoded, and treats `\x1b[B` and `\x1b[1;1:1B` as the same press. So this
