@@ -1,0 +1,71 @@
+package twin_test
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/walles/twin"
+	"github.com/walles/twin/internal/keycheck"
+	"gotest.tools/v3/assert"
+)
+
+// Terminal input recorded by twin-record must keep giving the expected events.
+//
+// Only steps that passed when recorded are checked. Steps that failed are
+// terminal bugs or things twin didn't handle at the time, so the replay just
+// logs how they look now.
+//
+// Ref: terminal-probe/README.md
+func TestRecordings(t *testing.T) {
+	paths, err := filepath.Glob("terminal-probe/recordings/*.txt")
+	assert.NilError(t, err)
+
+	for _, path := range paths {
+		t.Run(filepath.Base(path), func(t *testing.T) {
+			replayRecording(t, path)
+		})
+	}
+}
+
+func replayRecording(t *testing.T, path string) {
+	contents, err := os.ReadFile(path)
+	assert.NilError(t, err)
+
+	recording, err := keycheck.ParseRecording(strings.NewReader(string(contents)))
+	assert.NilError(t, err)
+
+	// One replayer for the whole recording, like one screen for the whole
+	// session
+	replayer := twin.NewInputReplayer()
+	for _, stepRecording := range recording.Steps {
+		var events []string
+		for _, read := range stepRecording.Reads {
+			for _, event := range replayer.Feed(read.Input) {
+				events = append(events, keycheck.Describe(event))
+			}
+		}
+
+		if stepRecording.Name == keycheck.SetupStepName {
+			assert.Assert(t, len(events) == 0, "Setup gave events: %v", events)
+			continue
+		}
+
+		step := keycheck.FindStep(stepRecording.Name)
+		if step == nil {
+			t.Logf("%s: no such step any more, not checked", stepRecording.Name)
+			continue
+		}
+
+		matches := step.Matches(events)
+		if stepRecording.Result == keycheck.ResultPass {
+			assert.Check(t, matches, "%s: expected %v, got %v", step.Name, step.Expected, events)
+			continue
+		}
+
+		if stepRecording.Result == keycheck.ResultFail {
+			t.Logf("%s: failed when recorded, now matches=%v, got %v", step.Name, matches, events)
+		}
+	}
+}

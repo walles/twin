@@ -62,6 +62,11 @@ var escapeSequenceToKeyCode = map[string]KeyCode{
 	"\x1b[1;3C": KeyAltRight,
 	"\x1b[1;3D": KeyAltLeft,
 
+	// Terminal.app's default Option-Left and Option-Right: Emacs style word
+	// movement, ESC b and ESC f
+	"\x1bf": KeyAltRight,
+	"\x1bb": KeyAltLeft,
+
 	"\x1b[H":  KeyHome,
 	"\x1b[F":  KeyEnd,
 	"\x1b[1~": KeyHome,

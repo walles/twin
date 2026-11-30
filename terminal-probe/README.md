@@ -65,6 +65,39 @@ Add the results to the table in [results.md](results.md).
   shows whether it does.
 - Note whether the scrolling was done with a trackpad or a mouse wheel.
 
+## Recording a Terminal
+
+`twin-record` asks for one key after another, checks what twin reports for
+each, and saves what the terminal sent to `terminal-probe/recordings/`. Run it
+from the repository root, in the terminal under test:
+
+```sh
+go run ./cmd/twin-record -terminal "iTerm2 3.7.9, macOS"
+```
+
+Include the terminal version, the OS, and any non-default settings that
+matter, like WezTerm's `enable_kitty_keyboard = true`. That text also names
+the recording file.
+
+Each step moves on by itself: shortly after twin reports the expected events
+(pass), or a few seconds after unexpected ones (fail). Wait 15 seconds to skip
+a step, like Ctrl-Shift-C in terminals that copy on it. Ctrl-C or `q` exits
+early and saves what was recorded so far, except in the steps that ask for
+them. A summary is printed on exit.
+
+Commit the recording. `TestRecordings` replays every recording through twin's
+input parsing, and fails if a step that passed when recorded doesn't pass any
+more. Steps that failed when recorded are logged, not checked; see them with:
+
+```sh
+go test -run TestRecordings -v .
+```
+
+Record again when twin starts asking the terminal for something different,
+like new kitty keyboard flags, since the old recordings don't show how the
+terminal answers that. Not covered, so still test by hand: Ctrl-Z and `fg`,
+that the shell is fine after exit, and anything about moor itself.
+
 ## Testing twin Changes
 
 `twin-events` shows each event twin reports, like `EventKeyCode KeyDown` or

@@ -78,16 +78,17 @@ func assertNextEventIsQ(t *testing.T, screen *terminalScreen) {
 // The cursor position query goes last. Its response is what tells us we can
 // stop waiting for responses to the other queries.
 //
-// Alternate Scroll Mode should only be queried, not enabled. We enable it when
-// entering the alternate screen.
+// Alternate Scroll Mode and the kitty keyboard protocol should only be queried,
+// not enabled. We enable them when entering the alternate screen.
 func TestTerminalBackgroundQueries(t *testing.T) {
 	screen, terminal, output := newPipeTestScreen(t)
 	writeTerminal(t, terminal, cursorPositionResponse)
 
 	screen.detectTerminalProperties()
 
-	assert.Assert(t, strings.Contains(output(), "\x1b]11;?\x07\x1b[?1007$p\x1b[6n"), humanizeLowASCII(output()))
+	assert.Assert(t, strings.Contains(output(), "\x1b]11;?\x07\x1b[?1007$p\x1b[?u\x1b[6n"), humanizeLowASCII(output()))
 	assert.Assert(t, !strings.Contains(output(), "\x1b[?1007h"), humanizeLowASCII(output()))
+	assert.Assert(t, !strings.Contains(output(), "\x1b[>"), humanizeLowASCII(output()))
 }
 
 // Slow links can take a while to respond. That's fine, as long as they respond.
@@ -436,5 +437,42 @@ func TestProcessInputLateAlternateScrollResponse(t *testing.T) {
 	assert.Equal(t, incomplete, "")
 
 	assert.Equal(t, screen.terminalAlternateScroll, alternateScrollUnknown)
+	assertEvents(t, screen, EventRune{Rune: 'q'})
+}
+
+// Terminals supporting the kitty keyboard protocol answer "\x1b[?Nu", where N
+// is the current flags
+func TestProcessInputKittyKeyboardResponse(t *testing.T) {
+	screen := newInputTestScreen()
+
+	incomplete := screen.processInput("\x1b[?0u" + cursorPositionResponse + "q")
+	assert.Equal(t, incomplete, "")
+	assert.Assert(t, screen.terminalQueriesDone)
+
+	assert.Assert(t, screen.terminalKittyKeyboard)
+	assertEvents(t, screen, EventRune{Rune: 'q'})
+}
+
+// Terminals that don't support the kitty keyboard protocol don't answer
+func TestProcessInputNoKittyKeyboardResponse(t *testing.T) {
+	screen := newInputTestScreen()
+
+	incomplete := screen.processInput(backgroundResponse + cursorPositionResponse)
+	assert.Equal(t, incomplete, "")
+	assert.Assert(t, screen.terminalQueriesDone)
+
+	assert.Assert(t, !screen.terminalKittyKeyboard)
+}
+
+// Once detectTerminalProperties() has given up waiting, late responses should
+// be ignored
+func TestProcessInputLateKittyKeyboardResponse(t *testing.T) {
+	screen := newInputTestScreen()
+	screen.terminalQueriesDone = true
+
+	incomplete := screen.processInput("\x1b[?0u" + cursorPositionResponse + "q")
+	assert.Equal(t, incomplete, "")
+
+	assert.Assert(t, !screen.terminalKittyKeyboard)
 	assertEvents(t, screen, EventRune{Rune: 'q'})
 }

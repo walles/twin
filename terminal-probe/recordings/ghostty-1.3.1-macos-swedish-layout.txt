@@ -1,0 +1,145 @@
+# Recorded by twin-record, see terminal-probe/README.md
+terminal Ghostty 1.3.1, macOS, Swedish layout
+recorded 2026-11-28T22:57:29+01:00
+
+step setup
+result recorded
+read +0.0ms "\x1b]11;rgb:2828/2c2c/3434\a\x1b[?1007;1$y"
+read +0.1ms "\x1b[?0u\x1b[6;1R"
+
+step escape
+result pass
+read +2726.7ms "\x1b[27u"
+read +77.8ms "\x1b[27;1:3u"
+
+step down-twice
+result pass
+read +1019.8ms "\x1b[1;1:1B"
+read +113.3ms "\x1b[1;1:3B"
+read +127.0ms "\x1b[1;1:1B"
+read +98.1ms "\x1b[1;1:3B"
+
+step down-hold
+result pass
+read +1379.1ms "\x1b[1;1:1B"
+read +250.7ms "\x1b[1;1:2B"
+read +31.9ms "\x1b[1;1:2B"
+read +33.9ms "\x1b[1;1:2B"
+read +34.9ms "\x1b[1;1:2B"
+read +31.8ms "\x1b[1;1:2B"
+read +32.4ms "\x1b[1;1:2B"
+read +34.8ms "\x1b[1;1:2B"
+read +29.7ms "\x1b[1;1:2B"
+read +15.9ms "\x1b[1;1:3B"
+
+step up-left-right
+result pass
+read +1369.6ms "\x1b[1;1:1A"
+read +113.5ms "\x1b[1;1:3A"
+read +205.8ms "\x1b[1;1:1D"
+read +77.6ms "\x1b[1;1:3D"
+read +104.8ms "\x1b[1;1:1C"
+read +95.4ms "\x1b[1;1:3C"
+
+step alt-arrows
+result pass
+read +1902.0ms "\x1b[1;3:1A"
+read +81.2ms "\x1b[1;3:3A"
+read +119.3ms "\x1b[1;3:1B"
+read +97.1ms "\x1b[1;3:3B"
+
+step alt-left-right
+result pass
+read +1170.8ms "\x1bb"
+read +191.2ms "\x1bf"
+
+step page-up-down
+result pass
+read +3626.5ms "\x1b[5~"
+read +94.9ms "\x1b[5;1:3~"
+read +139.2ms "\x1b[6~"
+read +127.7ms "\x1b[6;1:3~"
+
+step home-end
+result pass
+read +905.7ms "\x1b[1;1:1H"
+read +100.7ms "\x1b[1;1:3H"
+read +100.1ms "\x1b[1;1:1F"
+read +109.9ms "\x1b[1;1:3F"
+
+step delete
+result pass
+read +1986.6ms "\x1b[3~"
+read +96.7ms "\x1b[3;1:3~"
+
+step backspace
+result pass
+read +737.6ms "\x7f"
+
+step enter
+result pass
+read +1268.0ms "\r"
+
+step letters
+result pass
+read +1598.2ms "a"
+read +96.4ms "\x1b[97;1:3u"
+read +170.9ms "b"
+read +78.8ms "\x1b[98;1:3u"
+read +153.9ms "c"
+read +96.4ms "\x1b[99;1:3u"
+
+step shift-letter
+result pass
+read +1453.6ms "A"
+read +80.4ms "\x1b[97;2:3u"
+
+step ctrl-b
+result pass
+read +2973.5ms "\x1b[98;5u"
+read +109.1ms "\x1b[98;5:3u"
+
+step ctrl-c
+result pass
+read +1189.5ms "\x1b[99;5u"
+read +94.0ms "\x1b[99;5:3u"
+
+step ctrl-shift-c
+result pass
+read +2058.5ms "\x1b[99:67;6u"
+read +74.9ms "\x1b[99;6:3u"
+
+step ctrl-c-non-latin
+result pass
+read +6807.0ms "\x1b[1089::99;5u"
+read +71.5ms "\x1b[1089::99;5:3u"
+
+step scroll-down
+result recorded
+read +2538.4ms "\x1b[B"
+read +33.6ms "\x1b[B"
+read +16.4ms "\x1b[B"
+read +33.1ms "\x1b[B"
+read +0.4ms "\x1b[B"
+read +16.6ms "\x1b[B"
+read +16.3ms "\x1b[B"
+read +16.5ms "\x1b[B"
+read +17.2ms "\x1b[B"
+read +16.2ms "\x1b[B"
+read +16.6ms "\x1b[B\x1b[B"
+read +17.1ms "\x1b[B"
+read +16.7ms "\x1b[B"
+read +16.6ms "\x1b[B"
+read +16.5ms "\x1b[B"
+read +16.6ms "\x1b[B"
+read +16.6ms "\x1b[B"
+read +16.9ms "\x1b[B"
+read +16.8ms "\x1b[B"
+read +32.7ms "\x1b[B"
+read +33.5ms "\x1b[B"
+read +33.8ms "\x1b[B"
+read +33.0ms "\x1b[B"
+read +49.9ms "\x1b[B"
+read +50.4ms "\x1b[B"
+read +66.6ms "\x1b[B"
+read +100.0ms "\x1b[B"

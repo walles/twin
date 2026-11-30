@@ -1,0 +1,120 @@
+# Recorded by twin-record, see terminal-probe/README.md
+terminal Alacritty 0.16.1, Linux
+recorded 2026-11-29T13:03:34+01:00
+
+step setup
+result recorded
+read +0.0ms "\x1b]11;rgb:1818/1818/1818\a\x1b[?1007;2$y\x1b[?0u\x1b[30;1R"
+
+step escape
+result pass
+read +1729.5ms "\x1b"
+
+step down-twice
+result pass
+read +1465.6ms "\x1b[B"
+read +366.6ms "\x1b[B"
+
+step down-hold
+result pass
+read +1111.0ms "\x1b[B"
+read +500.0ms "\x1b[B"
+read +30.4ms "\x1b[B"
+read +30.4ms "\x1b[B"
+read +30.4ms "\x1b[B"
+read +30.4ms "\x1b[B"
+read +30.3ms "\x1b[B"
+read +30.5ms "\x1b[B"
+read +30.4ms "\x1b[B"
+read +30.4ms "\x1b[B"
+read +30.3ms "\x1b[B"
+
+step up-left-right
+result pass
+read +1835.4ms "\x1b[A"
+read +367.1ms "\x1b[D"
+read +285.1ms "\x1b[C"
+
+step alt-arrows
+result pass
+read +1638.5ms "\x1b[1;3A"
+read +227.7ms "\x1b[1;3B"
+
+step alt-left-right
+result pass
+read +1109.2ms "\x1b[1;3D"
+read +182.3ms "\x1b[1;3C"
+
+step page-up-down
+result pass
+read +1944.6ms "\x1b[5~"
+read +212.1ms "\x1b[6~"
+
+step home-end
+result pass
+read +714.0ms "\x1b[H"
+read +212.4ms "\x1b[F"
+
+step delete
+result pass
+read +1792.8ms "\x1b[3~"
+
+step backspace
+result pass
+read +824.8ms "\x7f"
+
+step enter
+result pass
+read +1270.5ms "\r"
+
+step letters
+result pass
+read +1389.0ms "a"
+read +352.1ms "b"
+read +107.2ms "c"
+
+step shift-letter
+result pass
+read +1397.2ms "A"
+
+step ctrl-b
+result pass
+read +1773.3ms "\x02"
+
+step ctrl-c
+result pass
+read +1172.1ms "\x03"
+
+step ctrl-shift-c
+result skip
+
+step ctrl-c-non-latin
+result pass
+read +26143.0ms "\x03"
+
+step scroll-down
+result recorded
+read +2690.9ms "\x1bOB"
+read +39.9ms "\x1bOB"
+read +40.5ms "\x1bOB"
+read +40.7ms "\x1bOB"
+read +80.6ms "\x1bOB"
+read +178.1ms "\x1bOB"
+read +105.1ms "\x1bOB"
+read +24.6ms "\x1bOB"
+read +8.7ms "\x1bOB"
+read +6.8ms "\x1bOB"
+read +8.4ms "\x1bOB"
+read +8.0ms "\x1bOB"
+read +8.6ms "\x1bOB\x1bOB"
+read +8.0ms "\x1bOB\x1bOB"
+read +7.5ms "\x1bOB\x1bOB\x1bOB"
+read +8.2ms "\x1bOB\x1bOB\x1bOB"
+read +8.1ms "\x1bOB\x1bOB\x1bOB\x1bOB"
+read +8.0ms "\x1bOB\x1bOB\x1bOB"
+read +8.3ms "\x1bOB\x1bOB\x1bOB"
+read +8.0ms "\x1bOB\x1bOB\x1bOB\x1bOB\x1bOB"
+read +8.0ms "\x1bOB\x1bOB\x1bOB"
+read +7.8ms "\x1bOB\x1bOB\x1bOB"
+read +8.5ms "\x1bOB\x1bOB\x1bOB\x1bOB\x1bOB"
+read +7.2ms "\x1bOB\x1bOB"
